@@ -221,29 +221,19 @@ export const Permissions: FC<PermissionsProps> = ({
     const compareNameAsc = (a: SortableRow, b: SortableRow) =>
       getRowName(a).localeCompare(getRowName(b))
 
-    const compareUsdAsc = (a: SortableRow, b: SortableRow) => {
-      const aUsd = getRowUsd(a) ?? null
-      const bUsd = getRowUsd(b) ?? null
-      if (aUsd === null && bUsd === null) return 0
-      if (aUsd === null) return 1
-      if (bUsd === null) return -1
-      return +aUsd - +bUsd
-    }
+    const toUsd = (row: SortableRow) => +(getRowUsd(row) ?? 0)
 
-    const compareUsdDesc = (a: SortableRow, b: SortableRow) => {
-      const aUsd = getRowUsd(a) ?? null
-      const bUsd = getRowUsd(b) ?? null
-      if (aUsd === null && bUsd === null) return 0
-      if (aUsd === null) return 1
-      if (bUsd === null) return -1
-      return +bUsd - +aUsd
-    }
+    const compareUsdAsc = (a: SortableRow, b: SortableRow) =>
+      toUsd(a) - toUsd(b) || compareNameAsc(a, b)
+
+    const compareUsdDesc = (a: SortableRow, b: SortableRow) =>
+      toUsd(b) - toUsd(a) || compareNameAsc(a, b)
 
     const compareAddressAsc = (a: SortableRow, b: SortableRow) =>
-      getRowAddress(a).localeCompare(getRowAddress(b))
+      getRowAddress(a).localeCompare(getRowAddress(b)) || compareNameAsc(a, b)
 
     const compareAddressDesc = (a: SortableRow, b: SortableRow) =>
-      getRowAddress(b).localeCompare(getRowAddress(a))
+      getRowAddress(b).localeCompare(getRowAddress(a)) || compareNameAsc(a, b)
 
     switch (sorting) {
       case Sorting.ASCENDING_USD:
@@ -337,17 +327,17 @@ export const Permissions: FC<PermissionsProps> = ({
                   </tr>
                 </thead>
                 <tbody className="h-16 text-sm text-black">
-                  {sortedRows.map((row, index) =>
+                  {sortedRows.map((row) =>
                     row.kind === "ft" ? (
                       <PermissionsToken
-                        key={`ft_${row.data.token.getTokenName()}_${index}`}
+                        key={`ft_${row.data.token.getTokenAddress()}_${row.data.address}`}
                         allowance={row.data}
                         setChosenRevokeAllowance={setChosenRevokeAllowance}
                         setChosenUpdateAllowance={setChosenUpdateAllowance}
                       />
                     ) : (
                       <NftApprovalRow
-                        key={`nft_${row.data.collectionId}_${String(row.data.tokenId)}`}
+                        key={`nft_${row.data.collectionId}_${String(row.data.tokenId)}_${row.data.spender}`}
                         nft={row.data}
                         setChosenNftRevoke={setChosenNftRevoke}
                       />

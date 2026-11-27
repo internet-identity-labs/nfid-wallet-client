@@ -128,7 +128,7 @@ const CallCanisterICRC37SpendingCap = ({
           <Address address={metadata.toAddress} />
         </div>
         <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
-          <span>Network fee</span>
+          <span>Approval fee</span>
           <span>Never</span>
         </div>
         <CallCanisterDetails
@@ -143,7 +143,7 @@ const CallCanisterICRC37SpendingCap = ({
         />
         <div
           className={clsx(
-            "flex gap-2.5 p-[15px] rounded-[12px] my-5",
+            "flex gap-2.5 p-[15px] !pr-[22px] rounded-[12px] mb-5 mt-2.5",
             "bg-orange-50 dark:bg-orange-500/10 text-orange-900 dark:text-amber-600",
           )}
         >

@@ -141,6 +141,9 @@ const AuthenticationMachine = setup({
     twoFANetworkError: () => {
       toaster.error("Something went wrong, please try again")
     },
+    doNotRememberMeError: () => {
+      toaster.error("Failed to update session preference")
+    },
   },
 }).createMachine({
   id: "auth-machine",
@@ -422,7 +425,7 @@ const AuthenticationMachine = setup({
       invoke: {
         src: "doNotRememberMe",
         onDone: { target: "End" },
-        onError: { target: "End" },
+        onError: { target: "End", actions: "doNotRememberMeError" },
       },
     },
     End: {

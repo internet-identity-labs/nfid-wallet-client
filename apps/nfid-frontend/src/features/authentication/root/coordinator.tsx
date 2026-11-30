@@ -572,7 +572,6 @@ export default function AuthenticationCoordinator({
                 send({ type: "DO_NOT_STAY_SIGNED_IN" })
               }
               withLogo
-              isLoading={false}
               title="Stay signed in"
               isIdentityKit={isIdentityKit}
             />

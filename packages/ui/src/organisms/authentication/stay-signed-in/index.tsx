@@ -9,7 +9,6 @@ export const StaySignedIn = ({
   applicationURL,
   onStaySignedIn,
   onDoNotStaySignedIn,
-  isLoading,
   withLogo,
   title,
   subTitle,
@@ -18,7 +17,6 @@ export const StaySignedIn = ({
   applicationURL?: string
   onStaySignedIn: () => void
   onDoNotStaySignedIn: () => void
-  isLoading?: boolean
   withLogo?: boolean
   title?: string
   subTitle?: string | JSX.Element
@@ -49,18 +47,12 @@ export const StaySignedIn = ({
         <Button
           className="mt-auto mb-2"
           block
-          disabled={isLoading}
           onClick={onStaySignedIn}
           type="primary"
         >
           Stay signed in
         </Button>
-        <Button
-          block
-          disabled={isLoading}
-          onClick={onDoNotStaySignedIn}
-          type="stroke"
-        >
+        <Button block onClick={onDoNotStaySignedIn} type="stroke">
           Not now
         </Button>
       </div>

@@ -77,9 +77,7 @@ const CallCanisterICRC7Transfer = ({
                   alt={token.tokenName}
                   src={token.tokenImage ?? metadata.collectionLogo ?? "#"}
                   fallbackSrc={IconNftPlaceholder}
-                  className={clsx(
-                    "w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80] absolute top-0",
-                  )}
+                  className="w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80] absolute top-0"
                   style={{
                     left: `${index * 6}px`,
                   }}

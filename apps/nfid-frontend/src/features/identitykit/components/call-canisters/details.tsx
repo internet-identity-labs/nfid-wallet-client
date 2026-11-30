@@ -43,9 +43,7 @@ export const renderCanisterArgs = (args: string) => {
   if (Array.isArray(argList)) {
     return argList.map((arg: unknown, i: number) => (
       <div key={i} className="space-y-1">
-        <div className="font-semibold text-gray-700 dark:text-zinc-300">
-          {i}
-        </div>
+        <div className="font-semibold">{i}</div>
         {renderArgs(arg)}
       </div>
     ))

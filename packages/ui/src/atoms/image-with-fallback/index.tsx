@@ -20,6 +20,7 @@ export const ImageWithFallback = ({
   fallbackSrc,
   alt,
   className,
+  style,
 }: IImageWithFallbackProps) => {
   const [imgSrc, setImgSrc] = useState(() =>
     effectiveImageSrc(src, fallbackSrc),
@@ -39,6 +40,7 @@ export const ImageWithFallback = ({
       src={imgSrc}
       onError={handleError}
       alt={alt || ""}
+      style={style}
     />
   )
 }

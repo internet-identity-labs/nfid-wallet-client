@@ -72,16 +72,18 @@ const CallCanisterICRC7Transfer = ({
           <div className="flex items-center justify-between gap-3 pt-[3px] pb-[3px] pl-[3px] pr-[10px] border border-black dark:border-white rounded-[12px]">
             <div className="relative w-[92px] h-[92px]">
               {tokens.map((token, index) => (
-                <ImageWithFallback
+                <div
                   key={`${token.collectionName}_${token.tokenId}`}
-                  alt={token.tokenName}
-                  src={token.tokenImage ?? metadata.collectionLogo ?? "#"}
-                  fallbackSrc={IconNftPlaceholder}
-                  className="w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80] absolute top-0"
-                  style={{
-                    left: `${index * 6}px`,
-                  }}
-                />
+                  className="absolute top-0 w-full h-full"
+                  style={{ left: `${index * 6}px` }}
+                >
+                  <ImageWithFallback
+                    alt={token.tokenName}
+                    src={token.tokenImage ?? metadata.collectionLogo ?? "#"}
+                    fallbackSrc={IconNftPlaceholder}
+                    className="w-full h-full rounded-[10px] object-cover border border-[#FFFFFF80]"
+                  />
+                </div>
               ))}
             </div>
             <div className="flex-1 min-w-0">

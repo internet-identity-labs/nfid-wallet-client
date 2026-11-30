@@ -55,12 +55,12 @@ export const CallCanisterNFTList = ({
                   className="w-[48px] h-[48px] rounded-[12px] object-cover"
                 />
                 <div>
-                  <span className="text-sm leading-5 text-black dark:text-white">
+                  <p className="text-sm leading-5 text-black dark:text-white">
                     {nft.tokenName}
-                  </span>
-                  <span className="text-xs leading-5 text-gray-400 dark:text-zinc-500">
+                  </p>
+                  <p className="text-xs leading-5 text-gray-400 dark:text-zinc-500">
                     {nft.collectionName}
-                  </span>
+                  </p>
                 </div>
               </div>
             ))}

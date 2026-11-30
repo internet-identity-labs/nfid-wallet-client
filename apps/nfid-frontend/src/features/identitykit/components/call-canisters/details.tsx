@@ -7,6 +7,7 @@ export interface CallCanisterDetailsProps {
   canisterId: string
   sender: string
   args: string
+  unwrapVecArgs?: boolean
 }
 
 export const renderArgs = (args: unknown) => {
@@ -37,10 +38,26 @@ export const renderArgs = (args: unknown) => {
   return <div>{value}</div>
 }
 
+export const renderCanisterArgs = (args: string) => {
+  const argList = JSON.parse(args)[0]
+  if (Array.isArray(argList)) {
+    return argList.map((arg: unknown, i: number) => (
+      <div key={i} className="space-y-1">
+        <div className="font-semibold text-gray-700 dark:text-zinc-300">
+          {i}
+        </div>
+        {renderArgs(arg)}
+      </div>
+    ))
+  }
+  return renderArgs(argList)
+}
+
 export const CallCanisterDetails = ({
   args,
   canisterId,
   sender,
+  unwrapVecArgs,
 }: CallCanisterDetailsProps) => {
   const [showDetails, setShowDetails] = React.useState(false)
 
@@ -88,7 +105,9 @@ export const CallCanisterDetails = ({
               <div>{sender}</div>
             </div>
             <div className="font-bold">Arguments</div>
-            <div>{renderArgs(JSON.parse(args)[0])}</div>
+            {unwrapVecArgs
+              ? renderCanisterArgs(args)
+              : renderArgs(JSON.parse(args)[0])}
           </div>
           <IconCmpArrow
             className={clsx(

@@ -5,7 +5,6 @@ import {
   ImageWithFallback,
 } from "@nfid-frontend/ui"
 
-import BigNumber from "bignumber.js"
 import { CanisterCallTitle } from "../../constants"
 import { ICRC7TransferMetadata } from "../../service/canister-calls-helpers/interfaces"
 import { RPCPromptTemplate } from "../templates/prompt-template"
@@ -13,7 +12,7 @@ import { CallCanisterDetails } from "./details"
 import { CallCanisterNFTList } from "./nft-list"
 import React from "react"
 import { TickerAmount } from "packages/ui/src/molecules/ticker-amount"
-import { ICP_DECIMALS, TRIM_ZEROS } from "@nfid/integration/token/constants"
+import { ICP_DECIMALS } from "@nfid/integration/token/constants"
 import { ICP_FEE_E8S } from "packages/ui/src/organisms/send-receive"
 import clsx from "clsx"
 
@@ -80,8 +79,10 @@ const CallCanisterICRC7Transfer = ({
                   fallbackSrc={IconNftPlaceholder}
                   className={clsx(
                     "w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80] absolute top-0",
-                    `left-[${index * 6}px]`,
                   )}
+                  style={{
+                    left: `${index * 6}px`,
+                  }}
                 />
               ))}
             </div>
@@ -111,10 +112,7 @@ const CallCanisterICRC7Transfer = ({
           <span>Network fee</span>
           <TickerAmount
             symbol="ICP"
-            value={BigNumber(ICP_FEE_E8S)
-              .div(10 ** ICP_DECIMALS)
-              .toFixed(ICP_DECIMALS)
-              .replace(TRIM_ZEROS, "")}
+            value={ICP_FEE_E8S.toString()}
             decimals={ICP_DECIMALS}
           />
         </div>
@@ -122,6 +120,7 @@ const CallCanisterICRC7Transfer = ({
           canisterId={canisterId}
           sender={metadata.sender}
           args={args}
+          unwrapVecArgs
         />
         <CallCanisterNFTList
           nftList={tokens}

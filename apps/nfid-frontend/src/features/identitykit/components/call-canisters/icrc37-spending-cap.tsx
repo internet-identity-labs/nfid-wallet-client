@@ -135,6 +135,7 @@ const CallCanisterICRC37SpendingCap = ({
           canisterId={canisterId}
           sender={metadata.sender}
           args={normalizeApproveArgs(args)}
+          unwrapVecArgs
         />
         <CallCanisterNFTList
           nftList={tokens}

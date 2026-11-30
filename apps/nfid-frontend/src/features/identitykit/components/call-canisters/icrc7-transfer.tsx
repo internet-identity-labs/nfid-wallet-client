@@ -86,7 +86,12 @@ const CallCanisterICRC7Transfer = ({
                 </div>
               ))}
             </div>
-            <div className="flex-1 min-w-0">
+            <div
+              className="flex-1 min-w-0"
+              style={{
+                paddingLeft: `${(tokens.length - 1) * 6}px`,
+              }}
+            >
               <p className="text-sm font-semibold truncate dark:text-white">
                 {tokens.length === 1
                   ? tokens[0].tokenName

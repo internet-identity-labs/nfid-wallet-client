@@ -1,4 +1,4 @@
-import { Agent, HttpAgent, Identity, SignIdentity } from "@icp-sdk/core/agent"
+import { Agent, HttpAgent, Identity } from "@icp-sdk/core/agent"
 import { IDL } from "@icp-sdk/core/candid"
 import { DelegationIdentity, Ed25519KeyIdentity } from "@icp-sdk/core/identity"
 import { Principal } from "@icp-sdk/core/principal"
@@ -98,11 +98,7 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     })
 
     if (icrc49Dto.method === "icrc7_transfer") {
-      this.delistTransferredNfts(
-        icrc49Dto,
-        sender,
-        delegation as unknown as SignIdentity,
-      ).catch((e) =>
+      this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
         console.warn("Auto-delist after icrc7_transfer failed:", e),
       )
     }
@@ -122,7 +118,6 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
   private async delistTransferredNfts(
     icrc49Dto: Icrc49Dto,
     sender: Account,
-    delegation: SignIdentity,
   ): Promise<void> {
     const TransferArg = IDL.Record({
       token_id: IDL.Nat,
@@ -155,10 +150,11 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     )
     if (!listingsToDelist.length) return
 
+    const identity = authState.get().delegationIdentity!
     await Promise.all(
       listingsToDelist.map((l) =>
         marketplaceService
-          .cancelListing(delegation, l.id, { revokeApproval: false })
+          .cancelListing(identity, l.id, { revokeApproval: false })
           .catch((e) => console.warn(`Failed to cancel listing ${l.id}:`, e)),
       ),
     )

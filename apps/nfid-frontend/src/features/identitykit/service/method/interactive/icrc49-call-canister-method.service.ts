@@ -1,6 +1,7 @@
-import { Agent, HttpAgent, Identity } from "@icp-sdk/core/agent"
+import { Agent, HttpAgent, Identity, SignIdentity } from "@icp-sdk/core/agent"
 import { IDL } from "@icp-sdk/core/candid"
 import { DelegationIdentity, Ed25519KeyIdentity } from "@icp-sdk/core/identity"
+import { Principal } from "@icp-sdk/core/principal"
 import { authStorage } from "packages/integration/src/lib/authentication/storage"
 
 import { WALLET_SESSION_TTL_1_MIN_IN_MS } from "@nfid/config"
@@ -9,6 +10,7 @@ import {
   getAnonymousDelegation,
   getGlobalDelegation,
 } from "@nfid/integration"
+import { marketplaceService } from "@nfid/integration/marketplace"
 
 import { getLegacyThirdPartyAuthSession } from "frontend/features/authentication/services"
 import { delegationChainFromDelegation } from "frontend/integration/identity/delegation-chain-from-delegation"
@@ -95,6 +97,16 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       useV4: icrc49Dto.useV4,
     })
 
+    if (icrc49Dto.method === "icrc7_transfer") {
+      this.delistTransferredNfts(
+        icrc49Dto,
+        sender,
+        delegation as unknown as SignIdentity,
+      ).catch((e) =>
+        console.warn("Auto-delist after icrc7_transfer failed:", e),
+      )
+    }
+
     const response: RPCSuccessResponse = {
       origin: message.origin,
       jsonrpc: message.data.jsonrpc,
@@ -105,6 +117,51 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     }
 
     return response
+  }
+
+  private async delistTransferredNfts(
+    icrc49Dto: Icrc49Dto,
+    sender: Account,
+    delegation: SignIdentity,
+  ): Promise<void> {
+    const TransferArg = IDL.Record({
+      token_id: IDL.Nat,
+      from_subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
+      to: IDL.Record({
+        owner: IDL.Principal,
+        subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
+      }),
+      memo: IDL.Opt(IDL.Vec(IDL.Nat8)),
+      created_at_time: IDL.Opt(IDL.Nat64),
+    })
+    const decoded = IDL.decode(
+      [IDL.Vec(TransferArg)],
+      Buffer.from(icrc49Dto.arg, "base64"),
+    )
+    const transferArgs = decoded[0] as Array<{ token_id: bigint }>
+    const tokenIdSet = new Set(
+      transferArgs.map((a) => BigInt(String(a.token_id))),
+    )
+
+    const listings = await marketplaceService.getListingsBySeller(
+      Principal.fromText(sender.principal),
+    )
+
+    const listingsToDelist = listings.filter(
+      (l) =>
+        l.status === "Active" &&
+        l.collectionId === icrc49Dto.canisterId &&
+        tokenIdSet.has(l.tokenId),
+    )
+    if (!listingsToDelist.length) return
+
+    await Promise.all(
+      listingsToDelist.map((l) =>
+        marketplaceService
+          .cancelListing(delegation, l.id, { revokeApproval: false })
+          .catch((e) => console.warn(`Failed to cancel listing ${l.id}:`, e)),
+      ),
+    )
   }
 
   public async getComponentData(

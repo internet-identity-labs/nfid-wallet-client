@@ -45,6 +45,7 @@ export const StaySignedIn = ({
         <img src={Img} className="my-auto" alt="Stay signed in" />
 
         <Button
+          id="stay-signed-in-button"
           className="mt-auto mb-2"
           block
           onClick={onStaySignedIn}
@@ -52,7 +53,12 @@ export const StaySignedIn = ({
         >
           Stay signed in
         </Button>
-        <Button block onClick={onDoNotStaySignedIn} type="stroke">
+        <Button
+          id="not-now-button"
+          block
+          onClick={onDoNotStaySignedIn}
+          type="stroke"
+        >
           Not now
         </Button>
       </div>

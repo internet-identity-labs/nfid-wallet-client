@@ -1,16 +1,10 @@
-import {
-  Address,
-  IconCmpArrow,
-  IconCmpWarning,
-  IconNftPlaceholder,
-  ImageWithFallback,
-} from "@nfid-frontend/ui"
+import { Address, IconCmpWarning } from "@nfid-frontend/ui"
 
 import { CanisterCallTitle } from "../../constants"
 import { ICRC7TransferMetadata } from "../../service/canister-calls-helpers/interfaces"
 import { RPCPromptTemplate } from "../templates/prompt-template"
 import { CallCanisterDetails } from "./details"
-import { CallCanisterNFTList } from "./nft-list"
+import { CallCanisterNFTCard, CallCanisterNFTList } from "./nft-list"
 import React from "react"
 import clsx from "clsx"
 
@@ -27,7 +21,6 @@ export interface CallCanisterICRC37SpendingCapProps {
 const normalizeApproveArgs = (args: string): string => {
   try {
     const parsed = JSON.parse(args)
-    // icrc37_approve_tokens args arrive as [[{token_id, approval_info}, ...]]
     const vec: unknown[] = Array.isArray(parsed[0]) ? parsed[0] : parsed
     const flattened = vec.map((item) => {
       if (!item || typeof item !== "object") return item
@@ -43,7 +36,9 @@ const normalizeApproveArgs = (args: string): string => {
       return flat
     })
     return JSON.stringify([flattened])
-  } catch {}
+  } catch (e) {
+    console.warn("normalizeApproveArgs failed, using raw args:", e)
+  }
   return args
 }
 
@@ -67,7 +62,6 @@ const CallCanisterICRC37SpendingCap = ({
       },
     ]
   ).map((t) => ({ ...t, collectionName: metadata.collectionName }))
-  const isSingle = tokens.length === 1
 
   return (
     <RPCPromptTemplate
@@ -90,45 +84,11 @@ const CallCanisterICRC37SpendingCap = ({
     >
       <div className="flex flex-col flex-1">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-3 pt-[3px] pb-[3px] pl-[3px] pr-[10px] border border-black dark:border-white rounded-[12px]">
-            <div className="relative w-[92px] h-[92px]">
-              {tokens.map((token, index) => (
-                <div
-                  key={`${token.collectionName}_${token.tokenId}`}
-                  className="absolute top-0 w-full h-full"
-                  style={{ left: `${index * 6}px` }}
-                >
-                  <ImageWithFallback
-                    alt={token.tokenName}
-                    src={token.tokenImage ?? metadata.collectionLogo ?? "#"}
-                    fallbackSrc={IconNftPlaceholder}
-                    className="w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80]"
-                  />
-                </div>
-              ))}
-            </div>
-            <div
-              className="flex-1 min-w-0"
-              style={{
-                paddingLeft: `${(tokens.length - 1) * 6}px`,
-              }}
-            >
-              <p className="text-sm font-semibold truncate dark:text-white">
-                {tokens.length === 1
-                  ? tokens[0].tokenName
-                  : `${tokens.length} NFTs`}
-              </p>
-              <p className="text-xs text-gray-400 truncate dark:text-zinc-500">
-                {[...new Set(tokens.map((t) => t.collectionName))].join(", ")}
-              </p>
-            </div>
-            {!isSingle && (
-              <IconCmpArrow
-                className="w-4 h-4 text-black rotate-180 cursor-pointer shrink-0 dark:text-white"
-                onClick={() => setShowNFTList(true)}
-              />
-            )}
-          </div>
+          <CallCanisterNFTCard
+            tokens={tokens}
+            collectionLogo={metadata.collectionLogo}
+            onShowList={() => setShowNFTList(true)}
+          />
         </div>
         <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
           <span>Spender</span>

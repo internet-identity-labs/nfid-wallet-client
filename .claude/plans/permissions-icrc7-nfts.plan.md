@@ -95,6 +95,9 @@ screen because:
 | `packages/integration/src/lib/_ic_api/icrc7.d.ts`                                                               | **Deviation** — add `TokenApproval` interface + `icrc37_get_token_approvals` method to the `_SERVICE` type                                                                                            |
 | `packages/integration/src/lib/marketplace/types.ts`                                                             | **Deviation** — add `NftApproval` and `Icrc7OwnedToken` interfaces (moved from permissions utils)                                                                                                     |
 | `apps/nfid-frontend/src/features/transfer-modal/components/send-nft.tsx`                                        | **Deviation** — caller already updated: pass `[getIcrc7TokenId(selectedNFT.getTokenId())]` array to `transferNft`                                                                                     |
+| `packages/integration/src/lib/marketplace/icrc7-calls.ts`                                                       | **Deviation** — add `decodeIcrc7TransferArgs()` export so the service can decode transfer args without duplicating the IDL schema                                                                     |
+| `packages/integration/src/lib/marketplace/index.ts`                                                             | **Deviation** — re-export `decodeIcrc7TransferArgs` from `icrc7-calls.ts`                                                                                                                             |
+| `apps/nfid-frontend/src/features/identitykit/service/utils.service.ts`                                          | **Deviation** — add `getIcrc7TokenName` and `getIcrc7TokenImage` shared helpers (moved from `interfaces.ts`); both `icrc7-transfer.ts` and `icrc37-approve.ts` import from here                       |
 
 ## New Files
 
@@ -118,7 +121,7 @@ screen because:
 
 - [x] `icrc49-call-canister.tsx` — change map key `icrc37_approve` → `icrc37_approve_tokens`
 - [x] New `icrc37-approve.ts` helper — read `approval_info.spender.owner`; reuse `ICRC7TransferMetadata` with spender as `toAddress`
-- [x] `icrc49-call-canister-method.service.ts` — add `icrc37_approve_tokens` → `getIcrc37ApproveMetadata`
+- [x] `icrc49-call-canister-method.service.ts` — add `icrc37_approve_tokens` → `getIcrc37ApproveMetadata`; auto-delist: cancel active marketplace listings before `icrc7_transfer` executes (approval still valid at that point) using `getWalletDelegation()`
 - [x] `icrc7-transfer.ts` + `icrc37-approve.ts` — fix metadata image keys to `icrc7:image`/`image`/`icrc7:thumbnail`/`thumbnail`
 - [x] `constants.ts` — add `icrc37_approve_tokens: "Approve spending cap"`; remove unused `icrc7_transfer`
 - [x] `icrc37-spending-cap.tsx` — unwrap `vec` args before passing to `CallCanisterDetails` so field-level rows show instead of raw index

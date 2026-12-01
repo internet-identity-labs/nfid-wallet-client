@@ -5,6 +5,7 @@ import { marketplaceService } from "@nfid/integration/marketplace"
 
 import { RPCMessage } from "../../type"
 import { ICRC7TransferMetadata } from "./interfaces"
+import { getIcrc7TokenImage, getIcrc7TokenName } from "../utils.service"
 
 export const getIcrc7TransferMetadata = async (
   message: MessageEvent<RPCMessage>,
@@ -14,6 +15,8 @@ export const getIcrc7TransferMetadata = async (
   const sender = message.data.params.sender
 
   const [transferArgs] = JSON.parse(args) as [Array<Record<string, unknown>>]
+  if (!transferArgs.length)
+    throw new Error("icrc7_transfer: empty transfer vec")
   const firstArg = transferArgs[0]
 
   const toOwnerText =
@@ -38,51 +41,12 @@ export const getIcrc7TransferMetadata = async (
     marketplaceService.getTokenMetadata(canisterId, tokenIds),
   ])
 
-  const getTokenName = (tokenId: bigint, entries: Array<[string, unknown]>) => {
-    const getText = (key: string) => {
-      const entry = (entries as Array<[string, { Text?: string }]>).find(
-        ([k]) => k === key,
-      )
-      return entry && "Text" in entry[1] ? entry[1].Text : undefined
-    }
-    const getFirstText = (keys: string[]) => {
-      for (const key of keys) {
-        const v = getText(key)
-        if (v) return v
-      }
-      return undefined
-    }
-    return (
-      getFirstText(["icrc7:name", "name", "icrc97:name"]) ??
-      `${collectionMeta.name} #${tokenId}`
-    )
-  }
-
-  const getTokenImage = (entries: Array<[string, unknown]>) => {
-    const getText = (key: string) => {
-      const entry = (entries as Array<[string, { Text?: string }]>).find(
-        ([k]) => k === key,
-      )
-      return entry && "Text" in entry[1] ? entry[1].Text : undefined
-    }
-    for (const key of [
-      "icrc7:image",
-      "image",
-      "icrc7:thumbnail",
-      "thumbnail",
-    ]) {
-      const v = getText(key)
-      if (v) return v
-    }
-    return undefined
-  }
-
   const tokens = tokenIds.map((tokenId) => {
     const entries = metadataMap.get(tokenId) ?? []
     return {
       tokenId: tokenId.toString(),
-      tokenName: getTokenName(tokenId, entries),
-      tokenImage: getTokenImage(entries),
+      tokenName: getIcrc7TokenName(tokenId, entries, collectionMeta.name),
+      tokenImage: getIcrc7TokenImage(entries),
     }
   })
 

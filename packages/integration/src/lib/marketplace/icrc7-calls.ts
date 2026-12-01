@@ -132,6 +132,17 @@ export function decodeBatchReply(
   }
 }
 
+/** Decodes a raw `icrc7_transfer` arg blob into the per-token transfer list. */
+export function decodeIcrc7TransferArgs(
+  encoded: Uint8Array,
+): Array<{ token_id: bigint }> {
+  const [items] = IDL.decode(
+    [IDL.Vec(methods.icrc7_transfer.arg)],
+    encoded,
+  ) as [Array<{ token_id: bigint }>]
+  return items
+}
+
 /** Calls a batch method and returns one result per argument. */
 export async function callIcrc7Batch(
   agent: HttpAgent,

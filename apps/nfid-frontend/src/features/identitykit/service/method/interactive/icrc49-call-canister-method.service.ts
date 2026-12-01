@@ -10,7 +10,10 @@ import {
   getAnonymousDelegation,
   getGlobalDelegation,
 } from "@nfid/integration"
-import { marketplaceService } from "@nfid/integration/marketplace"
+import {
+  decodeIcrc7TransferArgs,
+  marketplaceService,
+} from "@nfid/integration/marketplace"
 
 import { getLegacyThirdPartyAuthSession } from "frontend/features/authentication/services"
 import { delegationChainFromDelegation } from "frontend/integration/identity/delegation-chain-from-delegation"
@@ -88,12 +91,6 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       identity: delegation as unknown as Identity,
     })
 
-    if (icrc49Dto.method === "icrc7_transfer") {
-      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
-        console.warn("Auto-delist before icrc7_transfer failed:", e),
-      )
-    }
-
     const callResponse = await callCanisterService.call({
       canisterId: icrc49Dto.canisterId,
       calledMethodName: icrc49Dto.method,
@@ -103,6 +100,12 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       agent,
       useV4: icrc49Dto.useV4,
     })
+
+    if (icrc49Dto.method === "icrc7_transfer") {
+      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
+        console.error("Auto-delist after icrc7_transfer failed:", e),
+      )
+    }
 
     const response: RPCSuccessResponse = {
       origin: message.origin,
@@ -120,27 +123,17 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     icrc49Dto: Icrc49Dto,
     sender: Account,
   ): Promise<void> {
-    const TransferArg = IDL.Record({
-      token_id: IDL.Nat,
-      from_subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
-      to: IDL.Record({
-        owner: IDL.Principal,
-        subaccount: IDL.Opt(IDL.Vec(IDL.Nat8)),
-      }),
-      memo: IDL.Opt(IDL.Vec(IDL.Nat8)),
-      created_at_time: IDL.Opt(IDL.Nat64),
-    })
-    const decoded = IDL.decode(
-      [IDL.Vec(TransferArg)],
+    const transferArgs = decodeIcrc7TransferArgs(
       Buffer.from(icrc49Dto.arg, "base64"),
     )
-    const transferArgs = decoded[0] as Array<{ token_id: bigint }>
     const tokenIdSet = new Set(
       transferArgs.map((a) => BigInt(String(a.token_id))),
     )
 
     const listings = await marketplaceService.getListingsBySeller(
       Principal.fromText(sender.principal),
+      0,
+      100,
     )
 
     const listingsToDelist = listings.filter(

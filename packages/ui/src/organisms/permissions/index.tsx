@@ -221,13 +221,16 @@ export const Permissions: FC<PermissionsProps> = ({
     const compareNameAsc = (a: SortableRow, b: SortableRow) =>
       getRowName(a).localeCompare(getRowName(b))
 
-    const toUsd = (row: SortableRow) => +(getRowUsd(row) ?? 0)
+    const toUsd = (row: SortableRow, fallback: number) => {
+      const v = getRowUsd(row)
+      return v == null ? fallback : +v
+    }
 
     const compareUsdAsc = (a: SortableRow, b: SortableRow) =>
-      toUsd(a) - toUsd(b) || compareNameAsc(a, b)
+      toUsd(a, Infinity) - toUsd(b, Infinity) || compareNameAsc(a, b)
 
     const compareUsdDesc = (a: SortableRow, b: SortableRow) =>
-      toUsd(b) - toUsd(a) || compareNameAsc(a, b)
+      toUsd(b, -Infinity) - toUsd(a, -Infinity) || compareNameAsc(a, b)
 
     const compareAddressAsc = (a: SortableRow, b: SortableRow) =>
       getRowAddress(a).localeCompare(getRowAddress(b)) || compareNameAsc(a, b)

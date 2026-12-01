@@ -5,6 +5,7 @@ import { marketplaceService } from "@nfid/integration/marketplace"
 
 import { RPCMessage } from "../../type"
 import { ICRC7TransferMetadata } from "./interfaces"
+import { getIcrc7TokenImage, getIcrc7TokenName } from "../utils.service"
 
 export const getIcrc37ApproveMetadata = async (
   message: MessageEvent<RPCMessage>,
@@ -14,6 +15,8 @@ export const getIcrc37ApproveMetadata = async (
   const sender = message.data.params.sender
 
   const [approveArgs] = JSON.parse(args) as [Array<Record<string, any>>]
+  if (!approveArgs.length)
+    throw new Error("icrc37_approve_tokens: empty approve vec")
   const firstArg = approveArgs[0]
 
   const spenderOwnerText =
@@ -38,52 +41,14 @@ export const getIcrc37ApproveMetadata = async (
     marketplaceService.getTokenMetadata(canisterId, tokenIds),
   ])
 
-  const getTokenName = (
-    tokenId: bigint,
-    entries: Array<[string, { Text?: string }]>,
-  ) => {
-    const getText = (key: string) => {
-      const entry = entries.find(([k]) => k === key)
-      return entry && "Text" in entry[1] ? entry[1].Text : undefined
-    }
-    const getFirstText = (keys: string[]) => {
-      for (const key of keys) {
-        const v = getText(key)
-        if (v) return v
-      }
-      return undefined
-    }
-    return (
-      getFirstText(["icrc7:name", "name", "icrc97:name"]) ??
-      `${collectionMeta.name} #${tokenId}`
-    )
-  }
-
-  const getTokenImage = (entries: Array<[string, { Text?: string }]>) => {
-    const getText = (key: string) => {
-      const entry = entries.find(([k]) => k === key)
-      return entry && "Text" in entry[1] ? entry[1].Text : undefined
-    }
-    for (const key of [
-      "icrc7:image",
-      "image",
-      "icrc7:thumbnail",
-      "thumbnail",
-    ]) {
-      const v = getText(key)
-      if (v) return v
-    }
-    return undefined
-  }
-
   const tokens = tokenIds.map((tokenId) => {
     const entries = (metadataMap.get(tokenId) ?? []) as Array<
       [string, { Text?: string }]
     >
     return {
       tokenId: tokenId.toString(),
-      tokenName: getTokenName(tokenId, entries),
-      tokenImage: getTokenImage(entries),
+      tokenName: getIcrc7TokenName(tokenId, entries, collectionMeta.name),
+      tokenImage: getIcrc7TokenImage(entries),
     }
   })
 

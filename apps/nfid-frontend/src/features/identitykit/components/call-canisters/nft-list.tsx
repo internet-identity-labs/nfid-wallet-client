@@ -7,6 +7,65 @@ import {
   ImageWithFallback,
 } from "@nfid-frontend/ui"
 
+export interface CallCanisterNFTCardToken {
+  tokenId: string
+  tokenName: string
+  tokenImage?: string
+  collectionName: string
+}
+
+export interface CallCanisterNFTCardProps {
+  tokens: CallCanisterNFTCardToken[]
+  collectionLogo?: string
+  onShowList: () => void
+}
+
+export const CallCanisterNFTCard = ({
+  tokens,
+  collectionLogo,
+  onShowList,
+}: CallCanisterNFTCardProps) => {
+  const isSingle = tokens.length === 1
+
+  return (
+    <div className="flex items-center justify-between gap-3 pt-[3px] pb-[3px] pl-[3px] pr-[10px] border border-black dark:border-white rounded-[12px]">
+      <div className="relative w-[92px] h-[92px]">
+        {tokens.map((token, index) => (
+          <div
+            key={`${token.collectionName}_${token.tokenId}`}
+            className="absolute top-0 w-full h-full"
+            style={{ left: `${index * 6}px` }}
+          >
+            <ImageWithFallback
+              alt={token.tokenName}
+              src={token.tokenImage ?? collectionLogo ?? "#"}
+              fallbackSrc={IconNftPlaceholder}
+              className="w-full h-full rounded-[10px] object-cover shrink-0 border border-[#FFFFFF80]"
+            />
+          </div>
+        ))}
+      </div>
+      <div
+        className="flex-1 min-w-0"
+        style={{ paddingLeft: `${(tokens.length - 1) * 6}px` }}
+      >
+        <p className="text-sm font-semibold truncate dark:text-white">
+          {isSingle ? tokens[0].tokenName : `${tokens.length} NFTs`}
+        </p>
+        <p className="text-xs text-gray-400 truncate dark:text-zinc-500">
+          {[...new Set(tokens.map((t) => t.collectionName))].join(", ")}
+        </p>
+      </div>
+      {!isSingle && (
+        <IconCmpArrow
+          className="w-4 h-4 text-black rotate-180 cursor-pointer shrink-0 dark:text-white"
+          onClick={onShowList}
+        />
+      )}
+    </div>
+  )
+}
+
 export interface CallCanisterNFTListProps {
   showNFTList: boolean
   setShowNFTList: (v: boolean) => void

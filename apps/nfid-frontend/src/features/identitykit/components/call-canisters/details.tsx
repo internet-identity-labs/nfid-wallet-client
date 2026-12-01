@@ -39,16 +39,20 @@ export const renderArgs = (args: unknown) => {
 }
 
 export const renderCanisterArgs = (args: string) => {
-  const argList = JSON.parse(args)[0]
-  if (Array.isArray(argList)) {
-    return argList.map((arg: unknown, i: number) => (
-      <div key={i} className="space-y-1">
-        <div className="font-semibold">{i}</div>
-        {renderArgs(arg)}
-      </div>
-    ))
+  try {
+    const argList = JSON.parse(args)[0]
+    if (Array.isArray(argList)) {
+      return argList.map((arg: unknown, i: number) => (
+        <div key={i} className="space-y-1">
+          <div className="font-semibold">{i}</div>
+          {renderArgs(arg)}
+        </div>
+      ))
+    }
+    return renderArgs(argList)
+  } catch {
+    return renderArgs(args)
   }
-  return renderArgs(argList)
 }
 
 export const CallCanisterDetails = ({

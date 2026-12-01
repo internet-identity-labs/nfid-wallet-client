@@ -98,7 +98,7 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     })
 
     if (icrc49Dto.method === "icrc7_transfer") {
-      this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
+      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
         console.warn("Auto-delist after icrc7_transfer failed:", e),
       )
     }

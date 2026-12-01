@@ -88,6 +88,12 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       identity: delegation as unknown as Identity,
     })
 
+    if (icrc49Dto.method === "icrc7_transfer") {
+      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
+        console.warn("Auto-delist before icrc7_transfer failed:", e),
+      )
+    }
+
     const callResponse = await callCanisterService.call({
       canisterId: icrc49Dto.canisterId,
       calledMethodName: icrc49Dto.method,
@@ -97,12 +103,6 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       agent,
       useV4: icrc49Dto.useV4,
     })
-
-    if (icrc49Dto.method === "icrc7_transfer") {
-      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
-        console.warn("Auto-delist after icrc7_transfer failed:", e),
-      )
-    }
 
     const response: RPCSuccessResponse = {
       origin: message.origin,
@@ -155,7 +155,7 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     await Promise.all(
       listingsToDelist.map((l) =>
         marketplaceService
-          .cancelListing(identity, l.id, { revokeApproval: false })
+          .cancelListing(identity, l.id)
           .catch((e) => console.warn(`Failed to cancel listing ${l.id}:`, e)),
       ),
     )

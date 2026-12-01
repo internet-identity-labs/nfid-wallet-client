@@ -5,7 +5,7 @@ import { getExchangeRate } from "frontend/integration/rosetta/get-exchange-rate"
 export const useICPExchangeRate = () => {
   const { data: exchangeRate, ...rest } = useSWR(
     "walletExchangeRate",
-    getExchangeRate.bind(null, "ICP"),
+    getExchangeRate,
     {
       dedupingInterval: 60_000 * 60,
       focusThrottleInterval: 60_000 * 60,

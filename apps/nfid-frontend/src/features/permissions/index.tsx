@@ -78,6 +78,7 @@ const PermissionsPage: FC<PermissionsPageProps> = memo(
               if (isOracleSpender) {
                 const matching = listings.find(
                   (l) =>
+                    l.status === "Active" &&
                     l.collectionId === nft.collectionId &&
                     l.tokenId === nft.tokenId,
                 )
@@ -180,7 +181,9 @@ const PermissionsPage: FC<PermissionsPageProps> = memo(
           const listings = await marketplaceService.getListingsBySeller(seller)
           const matching = listings.find(
             (l) =>
-              l.collectionId === nft.collectionId && l.tokenId === nft.tokenId,
+              l.status === "Active" &&
+              l.collectionId === nft.collectionId &&
+              l.tokenId === nft.tokenId,
           )
           if (matching) {
             await marketplaceService.cancelListing(identity, matching.id)

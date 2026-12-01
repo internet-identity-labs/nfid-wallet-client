@@ -14,6 +14,7 @@ import { marketplaceService } from "@nfid/integration/marketplace"
 
 import { getLegacyThirdPartyAuthSession } from "frontend/features/authentication/services"
 import { delegationChainFromDelegation } from "frontend/integration/identity/delegation-chain-from-delegation"
+import { getWalletDelegation } from "frontend/integration/facade/wallet"
 
 import {
   Account,
@@ -150,7 +151,7 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     )
     if (!listingsToDelist.length) return
 
-    const identity = authState.get().delegationIdentity!
+    const identity = await getWalletDelegation()
     await Promise.all(
       listingsToDelist.map((l) =>
         marketplaceService

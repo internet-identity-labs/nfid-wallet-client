@@ -11,10 +11,6 @@ import { RPCPromptTemplate } from "../templates/prompt-template"
 import { CallCanisterDetails } from "./details"
 import { CallCanisterNFTList } from "./nft-list"
 import React from "react"
-import { TickerAmount } from "packages/ui/src/molecules/ticker-amount"
-import { ICP_DECIMALS } from "@nfid/integration/token/constants"
-import { ICP_FEE_E8S } from "packages/ui/src/organisms/send-receive"
-import clsx from "clsx"
 
 export interface CallCanisterICRC7TransferProps {
   origin: string
@@ -115,11 +111,7 @@ const CallCanisterICRC7Transfer = ({
         </div>
         <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
           <span>Network fee</span>
-          <TickerAmount
-            symbol="ICP"
-            value={ICP_FEE_E8S.toString()}
-            decimals={ICP_DECIMALS}
-          />
+          <span>Never</span>
         </div>
         <CallCanisterDetails
           canisterId={canisterId}

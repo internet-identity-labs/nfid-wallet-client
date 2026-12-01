@@ -35,3 +35,10 @@ When(
       await HomePage.skipSecureWalletButton.click()
   },
 )
+
+When(/^User chooses to stay signed in$/, async () => {
+  await HomePage.staySignedInButton.waitForClickable({
+    timeoutMsg: `"Stay signed in" button wasn't clickable`,
+  })
+  await HomePage.staySignedInButton.click()
+})

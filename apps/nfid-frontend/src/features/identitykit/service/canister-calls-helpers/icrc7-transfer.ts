@@ -5,6 +5,7 @@ import { marketplaceService } from "@nfid/integration/marketplace"
 
 import { RPCMessage } from "../../type"
 import { ICRC7TransferMetadata } from "./interfaces"
+import { getIcrc7TokenImage, getIcrc7TokenName } from "../utils.service"
 
 export const getIcrc7TransferMetadata = async (
   message: MessageEvent<RPCMessage>,
@@ -13,14 +14,17 @@ export const getIcrc7TransferMetadata = async (
   const canisterId = message.data.params.canisterId
   const sender = message.data.params.sender
 
-  const [[transferArg]] = JSON.parse(args)
-  const tokenId = BigInt(String(transferArg.token_id))
+  const [transferArgs] = JSON.parse(args) as [Array<Record<string, unknown>>]
+  if (!transferArgs.length)
+    throw new Error("icrc7_transfer: empty transfer vec")
+  const firstArg = transferArgs[0]
 
   const toOwnerText =
-    transferArg.to?.owner?.__principal__ ?? transferArg.to?.owner
+    (firstArg.to as any)?.owner?.__principal__ ?? (firstArg.to as any)?.owner
 
-  const subaccountOpt: Record<string, number>[] | undefined =
-    transferArg.to?.subaccount
+  const subaccountOpt: Record<string, number>[] | undefined = (
+    firstArg.to as any
+  )?.subaccount
   const subaccountBytes = subaccountOpt?.length
     ? Object.values(subaccountOpt[0])
     : undefined
@@ -30,29 +34,30 @@ export const getIcrc7TransferMetadata = async (
     ...(subaccountBytes ? { subaccount: new Uint8Array(subaccountBytes) } : {}),
   })
 
+  const tokenIds = transferArgs.map((arg) => BigInt(String(arg.token_id)))
+
   const [collectionMeta, metadataMap] = await Promise.all([
     marketplaceService.getCollectionMetadata(canisterId),
-    marketplaceService.getTokenMetadata(canisterId, [tokenId]),
+    marketplaceService.getTokenMetadata(canisterId, tokenIds),
   ])
 
-  const entries = metadataMap.get(tokenId) ?? []
-  const getText = (key: string) => {
-    const entry = entries.find(([k]) => k === key)
-    return entry && "Text" in entry[1] ? entry[1].Text : undefined
-  }
-
-  const tokenName =
-    getText("icrc7:name") ?? `${collectionMeta.name} #${tokenId}`
-  const tokenImage =
-    getText("icrc7:metadata:uri:image") ?? getText("icrc7:metadata:image")
+  const tokens = tokenIds.map((tokenId) => {
+    const entries = metadataMap.get(tokenId) ?? []
+    return {
+      tokenId: tokenId.toString(),
+      tokenName: getIcrc7TokenName(tokenId, entries, collectionMeta.name),
+      tokenImage: getIcrc7TokenImage(entries),
+    }
+  })
 
   return {
     collectionName: collectionMeta.name,
     collectionLogo: collectionMeta.logo,
-    tokenId: tokenId.toString(),
-    tokenName,
-    tokenImage,
+    tokenId: tokens[0].tokenId,
+    tokenName: tokens[0].tokenName,
+    tokenImage: tokens[0].tokenImage,
     toAddress,
     sender,
+    tokens,
   }
 }

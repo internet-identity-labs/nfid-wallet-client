@@ -1,14 +1,12 @@
-import {
-  Address,
-  IconCmpArrow,
-  IconNftPlaceholder,
-  ImageWithFallback,
-} from "@nfid-frontend/ui"
+import { Address, IconCmpWarning } from "@nfid-frontend/ui"
 
 import { CanisterCallTitle } from "../../constants"
 import { ICRC7TransferMetadata } from "../../service/canister-calls-helpers/interfaces"
 import { RPCPromptTemplate } from "../templates/prompt-template"
 import { CallCanisterDetails } from "./details"
+import { CallCanisterNFTCard, CallCanisterNFTList } from "./nft-list"
+import React from "react"
+import clsx from "clsx"
 
 export interface CallCanisterICRC37SpendingCapProps {
   origin: string
@@ -20,6 +18,30 @@ export interface CallCanisterICRC37SpendingCapProps {
   onReject: () => void
 }
 
+const normalizeApproveArgs = (args: string): string => {
+  try {
+    const parsed = JSON.parse(args)
+    const vec: unknown[] = Array.isArray(parsed[0]) ? parsed[0] : parsed
+    const flattened = vec.map((item) => {
+      if (!item || typeof item !== "object") return item
+      const { approval_info, ...rest } = item as Record<string, unknown>
+      const flat: Record<string, unknown> = { ...rest }
+      if (approval_info && typeof approval_info === "object") {
+        for (const [k, v] of Object.entries(
+          approval_info as Record<string, unknown>,
+        )) {
+          flat[`approval_info.${k}`] = v
+        }
+      }
+      return flat
+    })
+    return JSON.stringify([flattened])
+  } catch (e) {
+    console.warn("normalizeApproveArgs failed, using raw args:", e)
+  }
+  return args
+}
+
 const CallCanisterICRC37SpendingCap = ({
   origin,
   canisterId,
@@ -29,11 +51,21 @@ const CallCanisterICRC37SpendingCap = ({
   onApprove,
   onReject,
 }: CallCanisterICRC37SpendingCapProps) => {
+  const [showNFTList, setShowNFTList] = React.useState(false)
   const applicationName = new URL(origin).host
+  const tokens = (
+    metadata.tokens ?? [
+      {
+        tokenId: metadata.tokenId,
+        tokenName: metadata.tokenName,
+        tokenImage: metadata.tokenImage,
+      },
+    ]
+  ).map((t) => ({ ...t, collectionName: metadata.collectionName }))
 
   return (
     <RPCPromptTemplate
-      title={CanisterCallTitle.icrc7_transfer}
+      title={CanisterCallTitle.icrc37_approve_tokens}
       subTitle={
         <div className="dark:text-white">
           Request from{" "}
@@ -51,34 +83,44 @@ const CallCanisterICRC37SpendingCap = ({
       onSecondaryButtonClick={onReject}
     >
       <div className="flex flex-col flex-1">
-        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border border-gray-200 dark:border-zinc-600 rounded-[12px]">
-          <ImageWithFallback
-            alt={metadata.tokenName}
-            src={metadata.tokenImage ?? metadata.collectionLogo ?? "#"}
-            fallbackSrc={IconNftPlaceholder}
-            className="w-[48px] h-[48px] rounded-[8px] object-cover shrink-0"
+        <div className="flex flex-col gap-2">
+          <CallCanisterNFTCard
+            tokens={tokens}
+            collectionLogo={metadata.collectionLogo}
+            onShowList={() => setShowNFTList(true)}
           />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate dark:text-white">
-              {metadata.tokenName}
-            </p>
-            <p className="text-xs text-gray-400 truncate dark:text-zinc-500">
-              {metadata.collectionName}
-            </p>
-          </div>
-          <IconCmpArrow className="w-4 h-4 text-gray-400 rotate-180 shrink-0 dark:text-zinc-500" />
         </div>
-
-        <div className="flex items-center justify-between h-[54px] text-sm dark:text-white">
-          <span>To</span>
+        <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
+          <span>Spender</span>
           <Address address={metadata.toAddress} />
         </div>
-
+        <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
+          <span>Approval fee</span>
+          <span>Never</span>
+        </div>
         <CallCanisterDetails
           canisterId={canisterId}
           sender={metadata.sender}
-          args={args}
+          args={normalizeApproveArgs(args)}
+          unwrapVecArgs
         />
+        <CallCanisterNFTList
+          nftList={tokens}
+          showNFTList={showNFTList}
+          setShowNFTList={setShowNFTList}
+        />
+        <div
+          className={clsx(
+            "flex gap-2.5 p-[15px] !pr-[22px] rounded-[12px] mb-5 mt-2.5",
+            "bg-orange-50 dark:bg-orange-500/10 text-orange-900 dark:text-amber-600",
+          )}
+        >
+          <IconCmpWarning className="w-6 h-6 text-orange-900 dark:text-amber-600 md:mr-0 min-w-6 " />
+          <p className="text-sm leading-5">
+            <b>Proceed with caution.</b> This website can access and transfer
+            these NFTs until you revoke this permission or the approval expires.
+          </p>
+        </div>
       </div>
     </RPCPromptTemplate>
   )

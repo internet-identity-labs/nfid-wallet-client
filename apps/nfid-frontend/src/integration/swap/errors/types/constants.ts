@@ -12,6 +12,8 @@ export const getWithdrawError = (provider: SwapName) =>
 export const getSwapError = (provider: SwapName) =>
   `Something went wrong with the ${provider} service. Cancel your swap and try again.`
 
+export const getUnknownError = (provider: SwapName) =>
+  `Unexpected error with the ${provider} service. Please try again later.`
 export const SLIPPAGE_SWAP_ERROR =
   "Swap exceeded slippage tolerance, please withdraw your unswapped tokens and try again."
 

@@ -6,6 +6,7 @@ Feature: Log in with Recovery phrase
     When User opens Auth modal window
     And User clicks the "Other sign in options" button
     And User enters the recovery phrase of <nfid number> anchor
+    And User chooses to stay signed in
     Then Verifying that user is logged in
     And User opens Receive dialog window
     Then Verifying that the Account ID is <account ID> and the Principal is <wallet address>

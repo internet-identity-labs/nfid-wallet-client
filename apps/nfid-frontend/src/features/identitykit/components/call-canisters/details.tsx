@@ -7,6 +7,7 @@ export interface CallCanisterDetailsProps {
   canisterId: string
   sender: string
   args: string
+  unwrapVecArgs?: boolean
 }
 
 export const renderArgs = (args: unknown) => {
@@ -37,10 +38,28 @@ export const renderArgs = (args: unknown) => {
   return <div>{value}</div>
 }
 
+export const renderCanisterArgs = (args: string) => {
+  try {
+    const argList = JSON.parse(args)[0]
+    if (Array.isArray(argList)) {
+      return argList.map((arg: unknown, i: number) => (
+        <div key={i} className="space-y-1">
+          <div className="font-semibold">{i}</div>
+          {renderArgs(arg)}
+        </div>
+      ))
+    }
+    return renderArgs(argList)
+  } catch {
+    return renderArgs(args)
+  }
+}
+
 export const CallCanisterDetails = ({
   args,
   canisterId,
   sender,
+  unwrapVecArgs,
 }: CallCanisterDetailsProps) => {
   const [showDetails, setShowDetails] = React.useState(false)
 
@@ -48,11 +67,10 @@ export const CallCanisterDetails = ({
     <>
       <p
         onClick={() => setShowDetails(true)}
-        className="text-primaryButtonColor hover:text-teal-600 text-sm mt-2.5 cursor-pointer dark:text-teal-500 dark:hover:text-teal-600"
+        className="text-primaryButtonColor hover:text-teal-600 text-sm mt-2.5 cursor-pointer dark:text-teal-500 dark:hover:text-teal-600 mb-2.5"
       >
         Transaction details
       </p>
-
       <div
         className={clsx(
           showDetails ? "block" : "hidden",
@@ -89,7 +107,9 @@ export const CallCanisterDetails = ({
               <div>{sender}</div>
             </div>
             <div className="font-bold">Arguments</div>
-            <div>{renderArgs(JSON.parse(args)[0])}</div>
+            {unwrapVecArgs
+              ? renderCanisterArgs(args)
+              : renderArgs(JSON.parse(args)[0])}
           </div>
           <IconCmpArrow
             className={clsx(

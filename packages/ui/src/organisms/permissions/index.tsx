@@ -18,10 +18,8 @@ import { ModalComponent } from "@nfid-frontend/ui"
 import toaster from "../../atoms/toast"
 import { Spinner } from "../../atoms/spinner"
 import { SignIdentity } from "@icp-sdk/core/agent"
-import {
-  NftApproval,
-  PermissionsStateAction,
-} from "frontend/features/permissions/utils"
+import { NftApproval } from "@nfid/integration/marketplace"
+import { PermissionsStateAction } from "frontend/features/permissions/utils"
 import { ChooseFromToken } from "../send-receive/components/choose-from-token"
 import { IModalType } from "../send-receive/utils"
 import { useFormContext } from "react-hook-form"
@@ -56,7 +54,6 @@ export interface Allowance {
 export interface PermissionsProps {
   allowances?: Allowance[]
   nftApprovals?: NftApproval[]
-  isNftApprovalsLoading?: boolean
   onRevokeNftApproval?: (nft: NftApproval) => Promise<void>
   isLoading: boolean
   isLoadingMore: boolean
@@ -70,7 +67,6 @@ export interface PermissionsProps {
 export const Permissions: FC<PermissionsProps> = ({
   allowances,
   nftApprovals,
-  isNftApprovalsLoading,
   onRevokeNftApproval,
   isLoading,
   isLoadingMore,
@@ -225,29 +221,22 @@ export const Permissions: FC<PermissionsProps> = ({
     const compareNameAsc = (a: SortableRow, b: SortableRow) =>
       getRowName(a).localeCompare(getRowName(b))
 
-    const compareUsdAsc = (a: SortableRow, b: SortableRow) => {
-      const aUsd = getRowUsd(a) ?? null
-      const bUsd = getRowUsd(b) ?? null
-      if (aUsd === null && bUsd === null) return 0
-      if (aUsd === null) return 1
-      if (bUsd === null) return -1
-      return +aUsd - +bUsd
+    const toUsd = (row: SortableRow, fallback: number) => {
+      const v = getRowUsd(row)
+      return v == null ? fallback : +v
     }
 
-    const compareUsdDesc = (a: SortableRow, b: SortableRow) => {
-      const aUsd = getRowUsd(a) ?? null
-      const bUsd = getRowUsd(b) ?? null
-      if (aUsd === null && bUsd === null) return 0
-      if (aUsd === null) return 1
-      if (bUsd === null) return -1
-      return +bUsd - +aUsd
-    }
+    const compareUsdAsc = (a: SortableRow, b: SortableRow) =>
+      toUsd(a, Infinity) - toUsd(b, Infinity) || compareNameAsc(a, b)
+
+    const compareUsdDesc = (a: SortableRow, b: SortableRow) =>
+      toUsd(b, -Infinity) - toUsd(a, -Infinity) || compareNameAsc(a, b)
 
     const compareAddressAsc = (a: SortableRow, b: SortableRow) =>
-      getRowAddress(a).localeCompare(getRowAddress(b))
+      getRowAddress(a).localeCompare(getRowAddress(b)) || compareNameAsc(a, b)
 
     const compareAddressDesc = (a: SortableRow, b: SortableRow) =>
-      getRowAddress(b).localeCompare(getRowAddress(a))
+      getRowAddress(b).localeCompare(getRowAddress(a)) || compareNameAsc(a, b)
 
     switch (sorting) {
       case Sorting.ASCENDING_USD:
@@ -264,7 +253,6 @@ export const Permissions: FC<PermissionsProps> = ({
   }, [allowances, nftApprovals, sorting])
 
   const hasAnyRows = sortedRows.length > 0
-  const showLoading = isLoading || isNftApprovalsLoading
 
   return (
     <>
@@ -273,7 +261,7 @@ export const Permissions: FC<PermissionsProps> = ({
         innerClassName="!px-0"
         titleClassName="!px-0"
       >
-        {showLoading ? (
+        {isLoading ? (
           <table className="w-full">
             <TableTokenSkeleton
               tableRowsAmount={5}
@@ -342,17 +330,17 @@ export const Permissions: FC<PermissionsProps> = ({
                   </tr>
                 </thead>
                 <tbody className="h-16 text-sm text-black">
-                  {sortedRows.map((row, index) =>
+                  {sortedRows.map((row) =>
                     row.kind === "ft" ? (
                       <PermissionsToken
-                        key={`ft_${row.data.token.getTokenName()}_${index}`}
+                        key={`ft_${row.data.token.getTokenAddress()}_${row.data.address}`}
                         allowance={row.data}
                         setChosenRevokeAllowance={setChosenRevokeAllowance}
                         setChosenUpdateAllowance={setChosenUpdateAllowance}
                       />
                     ) : (
                       <NftApprovalRow
-                        key={`nft_${row.data.collectionId}_${String(row.data.tokenId)}`}
+                        key={`nft_${row.data.collectionId}_${String(row.data.tokenId)}_${row.data.spender}`}
                         nft={row.data}
                         setChosenNftRevoke={setChosenNftRevoke}
                       />

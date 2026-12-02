@@ -1,6 +1,7 @@
 import { Agent, HttpAgent, Identity } from "@icp-sdk/core/agent"
 import { IDL } from "@icp-sdk/core/candid"
 import { DelegationIdentity, Ed25519KeyIdentity } from "@icp-sdk/core/identity"
+import { Principal } from "@icp-sdk/core/principal"
 import { authStorage } from "packages/integration/src/lib/authentication/storage"
 
 import { WALLET_SESSION_TTL_1_MIN_IN_MS } from "@nfid/config"
@@ -9,9 +10,14 @@ import {
   getAnonymousDelegation,
   getGlobalDelegation,
 } from "@nfid/integration"
+import {
+  decodeIcrc7TransferArgs,
+  marketplaceService,
+} from "@nfid/integration/marketplace"
 
 import { getLegacyThirdPartyAuthSession } from "frontend/features/authentication/services"
 import { delegationChainFromDelegation } from "frontend/integration/identity/delegation-chain-from-delegation"
+import { getWalletDelegation } from "frontend/integration/facade/wallet"
 
 import {
   Account,
@@ -25,6 +31,7 @@ import { getDefaultMetadata } from "../../canister-calls-helpers/default"
 import { getIcrc1TransferMetadata } from "../../canister-calls-helpers/icrc1-transfer"
 import { getMetadataICRC2Approve } from "../../canister-calls-helpers/icrc2-approve"
 import { getIcrc37ApproveMetadata } from "../../canister-calls-helpers/icrc37-approve"
+import { getIcrc7TransferMetadata } from "../../canister-calls-helpers/icrc7-transfer"
 import { getLedgerTransferMetadata } from "../../canister-calls-helpers/ledger-transfer"
 import { consentMessageService } from "../../consent-message.service"
 import { GenericError } from "../../exception-handler.service"
@@ -94,6 +101,12 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       useV4: icrc49Dto.useV4,
     })
 
+    if (icrc49Dto.method === "icrc7_transfer") {
+      await this.delistTransferredNfts(icrc49Dto, sender).catch((e) =>
+        console.error("Auto-delist after icrc7_transfer failed:", e),
+      )
+    }
+
     const response: RPCSuccessResponse = {
       origin: message.origin,
       jsonrpc: message.data.jsonrpc,
@@ -104,6 +117,41 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
     }
 
     return response
+  }
+
+  private async delistTransferredNfts(
+    icrc49Dto: Icrc49Dto,
+    sender: Account,
+  ): Promise<void> {
+    const transferArgs = decodeIcrc7TransferArgs(
+      Buffer.from(icrc49Dto.arg, "base64"),
+    )
+    const tokenIdSet = new Set(
+      transferArgs.map((a) => BigInt(String(a.token_id))),
+    )
+
+    const listings = await marketplaceService.getListingsBySeller(
+      Principal.fromText(sender.principal),
+      0,
+      100,
+    )
+
+    const listingsToDelist = listings.filter(
+      (l) =>
+        l.status === "Active" &&
+        l.collectionId === icrc49Dto.canisterId &&
+        tokenIdSet.has(l.tokenId),
+    )
+    if (!listingsToDelist.length) return
+
+    const identity = await getWalletDelegation()
+    await Promise.all(
+      listingsToDelist.map((l) =>
+        marketplaceService
+          .cancelListing(identity, l.id)
+          .catch((e) => console.warn(`Failed to cancel listing ${l.id}:`, e)),
+      ),
+    )
   }
 
   public async getComponentData(
@@ -232,6 +280,7 @@ class Icrc49CallCanisterMethodService extends InteractiveMethodService {
       icrc2_approve: getMetadataICRC2Approve,
       transfer: getLedgerTransferMetadata,
       icrc1_transfer: getIcrc1TransferMetadata,
+      icrc7_transfer: getIcrc7TransferMetadata,
       icrc37_approve_tokens: getIcrc37ApproveMetadata,
     }
 

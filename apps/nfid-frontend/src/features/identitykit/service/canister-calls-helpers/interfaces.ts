@@ -26,6 +26,10 @@ export interface TransferMetadata {
   total: string
 }
 
+export type MetadataEntries = Array<
+  [string, { Text?: string } & Record<string, unknown>]
+>
+
 export interface ICRC7TransferMetadata {
   collectionName: string
   collectionLogo?: string
@@ -34,4 +38,5 @@ export interface ICRC7TransferMetadata {
   tokenImage?: string
   toAddress: string
   sender: string
+  tokens?: Array<{ tokenId: string; tokenName: string; tokenImage?: string }>
 }

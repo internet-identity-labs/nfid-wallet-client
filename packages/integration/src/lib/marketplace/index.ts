@@ -1,4 +1,5 @@
 export * from "./types"
+export { decodeIcrc7TransferArgs } from "./icrc7-calls"
 export {
   MarketplaceService,
   marketplaceService,

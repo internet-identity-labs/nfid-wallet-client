@@ -1,16 +1,8 @@
+import type { NftApproval } from "@nfid/integration/marketplace"
+export type { NftApproval }
 import { AllowanceDetailDTO } from "@nfid/integration/token/icrc1/types"
 import { FT } from "frontend/integration/ft/ft"
 import { PAGE_SIZE } from "frontend/integration/ft/ft-service"
-
-export type NftApproval = {
-  collectionId: string
-  collectionName: string
-  collectionLogo?: string
-  tokenId: bigint
-  tokenName: string
-  tokenImage?: string
-  spender: string
-}
 
 type PermissionsState = {
   page: number
@@ -44,7 +36,7 @@ export type PermissionsStateAction =
     }
   | {
       type: "REMOVE_NFT_APPROVAL"
-      payload: { collectionId: string; tokenId: bigint }
+      payload: { collectionId: string; tokenId: bigint; spender: string }
     }
 
 export const permissionsInitialState: PermissionsState = {
@@ -126,12 +118,16 @@ export const permissionsReducer = (
       return { ...state, nftApprovalsList: action.payload.list }
 
     case "REMOVE_NFT_APPROVAL": {
-      const { collectionId, tokenId } = action.payload
+      const { collectionId, tokenId, spender } = action.payload
       return {
         ...state,
         nftApprovalsList: state.nftApprovalsList.filter(
           (item) =>
-            !(item.collectionId === collectionId && item.tokenId === tokenId),
+            !(
+              item.collectionId === collectionId &&
+              item.tokenId === tokenId &&
+              item.spender === spender
+            ),
         ),
       }
     }

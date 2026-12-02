@@ -1,6 +1,6 @@
 import clsx from "clsx"
 import ProfileContainer from "packages/ui/src/atoms/profile-container/Container"
-import { FC } from "react"
+import { FC, JSX } from "react"
 
 import { IconCmpWarning, Table } from "@nfid-frontend/ui"
 

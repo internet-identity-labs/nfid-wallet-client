@@ -5,10 +5,12 @@ import { Spinner } from "packages/ui/src/atoms/spinner"
 
 interface RemoveEmailDeviceProps {
   onRemoveEmail: () => Promise<void>
+  email: string
 }
 
 export const RemoveEmailDevice: React.FC<RemoveEmailDeviceProps> = ({
   onRemoveEmail,
+  email,
 }) => {
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -34,24 +36,23 @@ export const RemoveEmailDevice: React.FC<RemoveEmailDeviceProps> = ({
         onClose={() => setIsModalVisible(false)}
         className="p-5 w-[95%] md:w-[450px] z-[100] lg:rounded-xl"
       >
-        <p className="text-2xl font-bold">Remove email sign in</p>
-        <p className="pr-1 mt-3 text-sm">
-          You will no longer be able to sign in with your email address. Make
-          sure you have a passkey and recovery phrase to access your account.
+        <p className="text-2xl font-bold leading-[26px]">
+          Remove email address
         </p>
-        <p className="mt-3 text-sm">
-          Are you sure you want to remove your email sign-in method?
+        <p className="my-5 text-sm">
+          Are you sure you want to remove {email} as one of your sign-in
+          methods?
         </p>
-        <div className="flex items-center justify-end space-x-2.5 mt-5">
+        <div className="flex items-center gap-2.5">
           <Button
             type="stroke"
             onClick={() => setIsModalVisible(false)}
-            className="min-w-[100px]"
+            className="w-full"
           >
             Cancel
           </Button>
           <Button
-            className="min-w-[100px]"
+            className="w-full"
             type="red"
             onClick={handleConfirm}
             disabled={isLoading}

@@ -85,7 +85,12 @@ export const PrimarySignInMethod: React.FC<PrimarySignInMethodProps> = ({
             </p>
           </div>
         </div>
-        {hasSpareDevices && <RemoveEmailDevice onRemoveEmail={onRemoveEmail} />}
+        {hasSpareDevices && (
+          <RemoveEmailDevice
+            onRemoveEmail={onRemoveEmail}
+            email={profile.email}
+          />
+        )}
       </div>
     )
 

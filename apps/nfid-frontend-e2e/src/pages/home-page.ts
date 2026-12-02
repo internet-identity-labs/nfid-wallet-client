@@ -1,4 +1,4 @@
-import { Page } from "./page.js"
+import { Page } from "./page"
 
 export class HomePage extends Page {
   get authenticationButton() {
@@ -37,6 +37,14 @@ export class HomePage extends Page {
     return $("#skip-secure-wallet")
   }
 
+  get staySignedInButton() {
+    return $("#stay-signed-in-button")
+  }
+
+  get notNowButton() {
+    return $("#not-now-button")
+  }
+
   async openAuthModal() {
     await this.authenticationButton.waitForDisplayed()
     await this.authenticationButton.click()
@@ -70,4 +78,6 @@ export class HomePage extends Page {
   }
 }
 
-export default new HomePage()
+const homePage = new HomePage()
+
+export default homePage

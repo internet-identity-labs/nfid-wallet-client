@@ -3,7 +3,7 @@
 > Status: IN PROGRESS
 > Spec: (inline — no separate spec file)
 > Created: 2026-11-24
-> Branch: `feature/sc-19889-extend-activity-screen-to-support-icrc-7`
+> Branch: `icrc-37-approve`
 
 ---
 
@@ -83,12 +83,28 @@ screen because:
 | `apps/nfid-frontend/src/features/identitykit/components/call-canisters/icrc37-spending-cap.tsx`                 | **Deviation — new file from previous PR on this branch (renamed from `icrc7-transfer.tsx`)**                                                                                                          |
 | `apps/nfid-frontend/src/features/identitykit/components/methods/icrc49-call-canister.tsx`                       | **Deviation (pre-existing) + Fix: change key `icrc37_approve` → `icrc37_approve_tokens`**                                                                                                             |
 | `apps/nfid-frontend/src/features/identitykit/service/method/interactive/icrc49-call-canister-method.service.ts` | Add `icrc37_approve_tokens` → `getIcrc37ApproveMetadata` to helpers map                                                                                                                               |
+| `apps/nfid-frontend/src/features/identitykit/service/canister-calls-helpers/icrc7-transfer.ts`                  | **Deviation** — fix wrong metadata image keys (`icrc7:metadata:uri:image` → `icrc7:image`/`image`/`icrc7:thumbnail`/`thumbnail`) to match what ICRC-7 canisters actually emit                         |
+| `apps/nfid-frontend/src/features/identitykit/constants.ts`                                                      | **Deviation** — add `icrc37_approve_tokens: "Approve spending cap"`; remove unused `icrc7_transfer` entry                                                                                             |
+| `apps/nfid-frontend/src/features/identitykit/components/call-canisters/details.tsx`                             | **Deviation** — user's pre-existing UI fixes + `renderArgs` multi-arg loop (subtitles 0,1,2 per vec item)                                                                                             |
+| `apps/nfid-frontend/src/features/identitykit/utils.ts`                                                          | **Deviation** — extract `renderCanisterArgs` helper (parse Candid vec args, render with index subtitles)                                                                                              |
+| `apps/nfid-frontend/src/features/identitykit/components/call-canisters/nft-list.tsx`                            | **Deviation** — pre-existing change on this branch before this plan                                                                                                                                   |
+| `apps/nfid-frontend/src/features/identitykit/effects.ts`                                                        | **Deviation** — temporary `debugger` before `postMessage` to inspect response before window closes                                                                                                    |
+| `apps/nfid-frontend/src/features/identitykit/service/canister-calls-helpers/interfaces.ts`                      | **Deviation** — add optional `tokens` array to `ICRC7TransferMetadata` for multi-token transfer                                                                                                       |
+| `packages/integration/src/lib/marketplace/marketplace-service.ts`                                               | **Deviation** — `transferNft`: change `tokenId: bigint` → `tokenIds: bigint[]`; add `getTokenApprovals(collectionId, tokenIds)` using `icrc37_get_token_approvals`                                    |
+| `packages/integration/src/lib/_ic_api/icrc7.ts`                                                                 | **Deviation** — add `TokenApproval` record type + `icrc37_get_token_approvals` method to the hand-crafted minimal IDL factory                                                                         |
+| `packages/integration/src/lib/_ic_api/icrc7.d.ts`                                                               | **Deviation** — add `TokenApproval` interface + `icrc37_get_token_approvals` method to the `_SERVICE` type                                                                                            |
+| `packages/integration/src/lib/marketplace/types.ts`                                                             | **Deviation** — add `NftApproval` and `Icrc7OwnedToken` interfaces (moved from permissions utils)                                                                                                     |
+| `apps/nfid-frontend/src/features/transfer-modal/components/send-nft.tsx`                                        | **Deviation** — caller already updated: pass `[getIcrc7TokenId(selectedNFT.getTokenId())]` array to `transferNft`                                                                                     |
+| `packages/integration/src/lib/marketplace/icrc7-calls.ts`                                                       | **Deviation** — add `decodeIcrc7TransferArgs()` export so the service can decode transfer args without duplicating the IDL schema                                                                     |
+| `packages/integration/src/lib/marketplace/index.ts`                                                             | **Deviation** — re-export `decodeIcrc7TransferArgs` from `icrc7-calls.ts`                                                                                                                             |
+| `apps/nfid-frontend/src/features/identitykit/service/utils.service.ts`                                          | **Deviation** — add `getIcrc7TokenName` and `getIcrc7TokenImage` shared helpers (moved from `interfaces.ts`); both `icrc7-transfer.ts` and `icrc37-approve.ts` import from here                       |
 
 ## New Files
 
 | File                                                                                           | Type           | Purpose                                                                                                            |
 | ---------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `apps/nfid-frontend/src/features/identitykit/service/canister-calls-helpers/icrc37-approve.ts` | Service helper | Reads `approval_info.spender.owner` from approve args; returns `ICRC7TransferMetadata` with spender as `toAddress` |
+| `apps/nfid-frontend/src/features/identitykit/components/call-canisters/icrc7-transfer.tsx`     | Component      | **Deviation** — wallet UI for `icrc7_transfer`; shows each token image+name + recipient; supports multi-token      |
 
 ---
 
@@ -105,7 +121,10 @@ screen because:
 
 - [x] `icrc49-call-canister.tsx` — change map key `icrc37_approve` → `icrc37_approve_tokens`
 - [x] New `icrc37-approve.ts` helper — read `approval_info.spender.owner`; reuse `ICRC7TransferMetadata` with spender as `toAddress`
-- [x] `icrc49-call-canister-method.service.ts` — add `icrc37_approve_tokens` → `getIcrc37ApproveMetadata`
+- [x] `icrc49-call-canister-method.service.ts` — add `icrc37_approve_tokens` → `getIcrc37ApproveMetadata`; auto-delist: cancel active marketplace listings before `icrc7_transfer` executes (approval still valid at that point) using `getWalletDelegation()`
+- [x] `icrc7-transfer.ts` + `icrc37-approve.ts` — fix metadata image keys to `icrc7:image`/`image`/`icrc7:thumbnail`/`thumbnail`
+- [x] `constants.ts` — add `icrc37_approve_tokens: "Approve spending cap"`; remove unused `icrc7_transfer`
+- [x] `icrc37-spending-cap.tsx` — unwrap `vec` args before passing to `CallCanisterDetails` so field-level rows show instead of raw index
 
 ---
 
@@ -113,8 +132,8 @@ screen because:
 
 - [x] `yarn nx lint nfid-wallet-client` — zero new errors
 - [x] `npx tsc --noEmit -p apps/nfid-frontend/tsconfig.app.json` — zero errors
-- [ ] Manual smoke: calling `icrc37_approve_tokens` from the demo shows the dedicated NFT
-      approve UI (not the fallback consent-message screen)
+- [x] Manual smoke: calling `icrc37_approve_tokens` from the demo shows the dedicated NFT
+      approve UI with correct token image and "Approve spending cap" title
 
 ---
 

@@ -22,6 +22,7 @@ import { callIcrc7Batch, describeIcrcError } from "./icrc7-calls"
 import {
   BuyQuote,
   CreateListingParams,
+  Icrc7OwnedToken,
   Listing,
   ListingPage,
   ListingQuery,
@@ -31,6 +32,7 @@ import {
   MarketplaceErrorCause,
   MarketplaceTx,
   MarketplaceTxStatus,
+  NftApproval,
   NftCollection,
   NftCollectionRequest,
   NftCollectionStatus,
@@ -223,12 +225,48 @@ export class MarketplaceService {
     }
   }
 
-  /** Removes the oracle's approval on the token. Best effort. */
+  /** Returns all ICRC-37 approvals for a user's owned ICRC-7 tokens, across all collections. */
+  async getNftApprovals(tokens: Icrc7OwnedToken[]): Promise<NftApproval[]> {
+    const results = await Promise.allSettled(
+      tokens.map(async (token) => {
+        const tokenId = BigInt(token.tokenNumber)
+        const raw = await this.nft(
+          token.collectionId,
+        ).icrc37_get_token_approvals(tokenId, [], [])
+        return raw.map((a) => {
+          const approval: NftApproval = {
+            collectionId: token.collectionId,
+            collectionName: token.collectionName,
+            tokenId,
+            tokenName: token.name ?? `#${token.tokenNumber}`,
+            spender: a.approval_info.spender.owner.toText(),
+          }
+          if (token.collectionLogo)
+            approval.collectionLogo = token.collectionLogo
+          if (token.image) approval.tokenImage = token.image
+          return approval
+        })
+      }),
+    )
+    return results.flatMap((r) => {
+      if (r.status === "rejected") {
+        console.error("getNftApprovals failed for a collection", r.reason)
+        return []
+      }
+      return r.value
+    })
+  }
+
+  /** Removes an ICRC-37 approval on the token. Defaults to the oracle spender. Best effort. */
   async revokeNftApproval(
     identity: SignIdentity,
     collectionId: string,
     tokenId: bigint,
+    spenderPrincipal?: string,
   ): Promise<void> {
+    const spenderAccount = spenderPrincipal
+      ? { owner: Principal.fromText(spenderPrincipal), subaccount: [] as [] }
+      : this.oracleAccount()
     const [result] = await callIcrc7Batch(
       this.agent(identity),
       collectionId,
@@ -236,7 +274,7 @@ export class MarketplaceService {
       [
         {
           token_id: tokenId,
-          spender: [this.oracleAccount()],
+          spender: [spenderAccount],
           from_subaccount: [],
           memo: [],
           created_at_time: [],
@@ -249,48 +287,48 @@ export class MarketplaceService {
   }
 
   /**
-   * Sends an ICRC-7 NFT from the identity's default account to `to` (a
-   * principal). Resolves with the transaction id in the collection log,
-   * or undefined if the collection's reply could not be read but the NFT
-   * reached `to`.
+   * Sends one or more ICRC-7 NFTs from the identity's default account to `to`
+   * (a principal) in a single batch call.
    */
   async transferNft(
     identity: SignIdentity,
     collectionId: string,
-    tokenId: bigint,
+    tokenIds: bigint[],
     to: string,
-  ): Promise<bigint | undefined> {
-    const [result] = await callIcrc7Batch(
+  ): Promise<void> {
+    const results = await callIcrc7Batch(
       this.agent(identity),
       collectionId,
       "icrc7_transfer",
-      [
-        {
-          to: { owner: Principal.fromText(to), subaccount: [] },
-          token_id: tokenId,
-          memo: [],
-          from_subaccount: [],
-          // Optional for transfers; leaving it out avoids the time window.
-          created_at_time: [],
-        },
-      ],
+      tokenIds.map((tokenId) => ({
+        to: { owner: Principal.fromText(to), subaccount: [] },
+        token_id: tokenId,
+        memo: [],
+        from_subaccount: [],
+        // Optional for transfers; leaving it out avoids the time window.
+        created_at_time: [],
+      })),
     )
-    if (!result) {
-      // Unknown reply shape: the new owner tells whether it went through.
-      const owner = await this.getOwner(collectionId, tokenId)
-      if (owner?.toText() === to) return undefined
-      throw new MarketplaceError({
-        kind: "transferFailed",
-        reason: "Unexpected reply",
-      })
-    }
-    if ("Err" in result) {
-      throw new MarketplaceError({
-        kind: "transferFailed",
-        reason: describeIcrcError(result.Err),
-      })
-    }
-    return result.Ok
+    await Promise.all(
+      tokenIds.map(async (tokenId, i) => {
+        const result = results[i]
+        if (!result) {
+          // Unknown reply shape: the new owner tells whether it went through.
+          const owner = await this.getOwner(collectionId, tokenId)
+          if (owner?.toText() === to) return
+          throw new MarketplaceError({
+            kind: "transferFailed",
+            reason: "Unexpected reply",
+          })
+        }
+        if ("Err" in result) {
+          throw new MarketplaceError({
+            kind: "transferFailed",
+            reason: describeIcrcError(result.Err),
+          })
+        }
+      }),
+    )
   }
 
   // ── Listings ──────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
-import { Contract, InfuraProvider } from "ethers"
+import { Contract } from "ethers"
 
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
+import { createInfuraProvider } from "frontend/integration/ethereum/infura/infura-provider"
 import { EVMService, SendEthFee } from "../evm.service"
 
 const GAS_PRICE_ORACLE_ADDRESS = "0x420000000000000000000000000000000000000F"
@@ -15,7 +16,7 @@ export class BaseService extends EVMService {
 
   constructor() {
     super()
-    this.provider = new InfuraProvider(ChainId.BASE, INFURA_API_KEY)
+    this.provider = createInfuraProvider(ChainId.BASE)
     this.gasOracle = new Contract(
       GAS_PRICE_ORACLE_ADDRESS,
       GAS_PRICE_ORACLE_ABI,

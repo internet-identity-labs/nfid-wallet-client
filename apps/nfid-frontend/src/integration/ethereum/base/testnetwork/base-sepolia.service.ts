@@ -1,12 +1,11 @@
-import { InfuraProvider } from "ethers"
-
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
+import { createInfuraProvider } from "frontend/integration/ethereum/infura/infura-provider"
 import { EVMService } from "../../evm.service"
 
 export class BaseSepoliaService extends EVMService {
   constructor() {
     super()
-    this.provider = new InfuraProvider(ChainId.BASE_SEPOLIA, INFURA_API_KEY)
+    this.provider = createInfuraProvider(ChainId.BASE_SEPOLIA)
   }
 }
 

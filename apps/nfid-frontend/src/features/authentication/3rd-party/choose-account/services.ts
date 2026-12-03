@@ -20,7 +20,7 @@ export const getPublicProfile = async (): Promise<{
   const principal = Principal.fromText(principalString)
   const address = AccountIdentifier.fromPrincipal({ principal }).toHex()
   const balance = e8sICPToString(Number(await getBalance(address)))
-  const exchangeRate = await getExchangeRate("ICP")
+  const exchangeRate = await getExchangeRate()
 
   return {
     balance: balance,

@@ -170,6 +170,7 @@ const NFTsPage = memo(() => {
   useEffect(() => {
     if (!data) return
 
+    let cancelled = false
     const { items } = data
     const newPlaceholders = Array(items.length).fill(null)
 
@@ -183,6 +184,7 @@ const NFTsPage = memo(() => {
         return { index, nft }
       }),
     ).then((resolvedNFTs) => {
+      if (cancelled) return
       setNfts((prevNfts) => {
         const newNfts = [...prevNfts]
 
@@ -193,6 +195,10 @@ const NFTsPage = memo(() => {
         return newNfts
       })
     })
+
+    return () => {
+      cancelled = true
+    }
   }, [data])
 
   const totalItems = useMemo(() => data?.totalItems || 0, [data])

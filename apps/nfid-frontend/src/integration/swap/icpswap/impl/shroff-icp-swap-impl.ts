@@ -40,6 +40,7 @@ import {
   WithdrawError,
 } from "../../errors/types"
 import { ContactSupportError } from "../../errors/types/contact-support-error"
+import { UnknownError } from "../../errors/types/unknown-error"
 import { SwapName } from "../../types/enums"
 import { PoolData } from "../idl/SwapFactory.d"
 import {
@@ -244,7 +245,14 @@ export class ShroffIcpSwapImpl extends ShroffAbstract {
     } catch (e) {
       this.swapTransaction.setError((e as Error).message)
       await this.restoreTransaction()
-      throw e
+      if (
+        e instanceof DepositError ||
+        e instanceof WithdrawError ||
+        e instanceof SwapError
+      ) {
+        throw e
+      }
+      throw new UnknownError(e instanceof Error ? e : new Error(String(e)))
     }
   }
 

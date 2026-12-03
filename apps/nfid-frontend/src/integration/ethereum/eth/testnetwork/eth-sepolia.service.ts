@@ -8,6 +8,7 @@ import {
 } from "@nfid/integration/token/constants"
 
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
+import { createInfuraProvider } from "frontend/integration/ethereum/infura/infura-provider"
 import { EVMService } from "../../evm.service"
 
 export class EthSepoliaService extends EVMService {
@@ -19,7 +20,7 @@ export class EthSepoliaService extends EVMService {
 
   constructor() {
     super()
-    this.provider = new InfuraProvider(ChainId.ETH_SEPOLIA, INFURA_API_KEY)
+    this.provider = createInfuraProvider(ChainId.ETH_SEPOLIA)
   }
 }
 

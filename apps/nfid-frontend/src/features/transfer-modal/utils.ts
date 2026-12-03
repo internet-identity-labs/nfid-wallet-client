@@ -12,6 +12,7 @@ import { Shroff } from "src/integration/swap/shroff"
 
 import { IGroupedSendAddress } from "@nfid-frontend/ui"
 import { truncateString } from "@nfid-frontend/utils"
+import { ttlCacheService } from "@nfid/client-db"
 import { authState, getBalance } from "@nfid/integration"
 import {
   BTC_NATIVE_ID,
@@ -29,6 +30,8 @@ import {
 import { transfer as transferICP } from "@nfid/integration/token/icp"
 import { mutate, mutateWithTimestamp } from "@nfid/swr"
 import { NFT } from "frontend/integration/nft/nft"
+import { ICP_NFT_CACHE_NAMES } from "frontend/integration/nft/nft-service"
+import { PaginatedResponse } from "frontend/integration/nft/impl/nft-types"
 
 import { transferEXT } from "frontend/integration/entrepot/ext"
 import { FT } from "frontend/integration/ft/ft"
@@ -630,22 +633,31 @@ export const isTokenWithBalance = (token: FT) => {
 }
 
 export const updateNftList = async (
-  nfts: { items: NFT[] },
+  nfts: Omit<PaginatedResponse<NFT>, "currentPage">,
   tokenId: string,
   collectionId?: string,
 ) => {
-  const updated = {
-    ...nfts,
-    items: nfts.items.filter(
-      (nft) =>
-        !(
-          nft.getTokenId() === tokenId &&
-          (!collectionId || nft.getCollectionId() === collectionId)
-        ),
-    ),
-  }
-  mutate("nftList", updated, false)
-  mutate((key) => Array.isArray(key) && key[0] === "nftList", updated, false)
+  const filteredItems = nfts.items.filter(
+    (nft) =>
+      !(
+        nft.getTokenId() === tokenId &&
+        (!collectionId || nft.getCollectionId() === collectionId)
+      ),
+  )
+  await ttlCacheService.invalidate(ICP_NFT_CACHE_NAMES)
+  mutate(
+    "nftList",
+    {
+      ...nfts,
+      items: filteredItems,
+      totalItems: filteredItems.length,
+      nftsWithoutPrice: filteredItems.filter(
+        (nft) => nft.getTokenFloorPriceUSD() === undefined || nft.getError(),
+      ).length,
+    },
+    false,
+  )
+  mutate((key) => Array.isArray(key) && key[0] === "nftList")
 }
 
 /** ICRC-7 token id from the NFT id ("<collection>:<id>" or just "<id>"). */

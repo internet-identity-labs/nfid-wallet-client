@@ -3,8 +3,9 @@ import { WalletKit } from "@reown/walletkit"
 import { SessionTypes, SignClientTypes } from "@walletconnect/types"
 import { getSdkError } from "@walletconnect/utils"
 import { SignIdentity } from "@icp-sdk/core/agent"
-import { InfuraProvider, TypedDataEncoder } from "ethers"
+import { TypedDataEncoder } from "ethers"
 import { ethereumService } from "frontend/integration/ethereum/eth/ethereum.service"
+import { createInfuraProvider } from "frontend/integration/ethereum/infura/infura-provider"
 import { chainFusionSignerService } from "frontend/integration/bitcoin/services/chain-fusion-signer.service"
 import { EthSignTransactionRequest } from "frontend/integration/bitcoin/idl/chain-fusion-signer.d"
 import {
@@ -35,8 +36,7 @@ export class WalletConnectService {
   private isInitialized = false
   private activeSessions: Map<string, SessionTypes.Struct> = new Map()
   private pendingProposal:
-    | SignClientTypes.EventArguments["session_proposal"]
-    | null = null
+    SignClientTypes.EventArguments["session_proposal"] | null = null
   private pendingRequests: Map<
     number,
     SignClientTypes.EventArguments["session_request"]
@@ -188,8 +188,7 @@ export class WalletConnectService {
    * Get pending session proposal
    */
   getPendingProposal():
-    | SignClientTypes.EventArguments["session_proposal"]
-    | null {
+    SignClientTypes.EventArguments["session_proposal"] | null {
     return this.pendingProposal
   }
 
@@ -635,7 +634,7 @@ export class WalletConnectService {
     if (tx.nonce !== undefined && tx.nonce !== null) {
       nonce = BigInt(tx.nonce)
     } else {
-      const provider = new InfuraProvider(BigInt(tx.chainId), INFURA_API_KEY)
+      const provider = createInfuraProvider(BigInt(tx.chainId))
       const transactionCount =
         await provider.getTransactionCount(fromAddressQuick)
       nonce = BigInt(transactionCount)
@@ -704,7 +703,7 @@ export class WalletConnectService {
 
     // BROADCAST
     const chainId = Number(tx.chainId!)
-    const provider = new InfuraProvider(chainId, INFURA_API_KEY)
+    const provider = createInfuraProvider(chainId)
     const response = await provider.broadcastTransaction(signedTx)
     await response.wait()
 

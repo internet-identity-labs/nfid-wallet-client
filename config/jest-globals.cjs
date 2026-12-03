@@ -35,8 +35,6 @@ const JEST_GLOBALS = {
     "https://m81pwzeyke.execute-api.us-east-1.amazonaws.com/dev/symmetric/",
   AWS_X_TWEET:
     "https://m81pwzeyke.execute-api.us-east-1.amazonaws.com/dev/x/tweet",
-  AWS_EXCHANGE_RATE:
-    "https://m81pwzeyke.execute-api.us-east-1.amazonaws.com/dev/exchange-rate/",
   IC_HOST: "https://ic0.app",
   II_MODE: "dev",
   IS_DEV: "",

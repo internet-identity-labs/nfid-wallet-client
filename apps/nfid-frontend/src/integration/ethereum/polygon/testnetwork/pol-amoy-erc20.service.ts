@@ -1,6 +1,7 @@
 import { InfuraProvider } from "ethers"
 import { Erc20Service } from "../../erc20-abstract.service"
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
+import { createInfuraProvider } from "frontend/integration/ethereum/infura/infura-provider"
 
 export class PolygonAmoyErc20Service extends Erc20Service {
   protected provider: InfuraProvider
@@ -8,7 +9,7 @@ export class PolygonAmoyErc20Service extends Erc20Service {
 
   constructor() {
     super()
-    this.provider = new InfuraProvider(BigInt(ChainId.POL_AMOY), INFURA_API_KEY)
+    this.provider = createInfuraProvider(BigInt(ChainId.POL_AMOY))
   }
 
   protected getDefiLlamaChainId(): string {

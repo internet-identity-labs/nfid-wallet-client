@@ -169,9 +169,6 @@
         "env": "AWS_SYMMETRIC"
       },
       {
-        "env": "AWS_EXCHANGE_RATE"
-      },
-      {
         "env": "AWS_X_TWEET"
       },
       {

@@ -558,13 +558,6 @@ export default {
         pathRewrite: { "^/symmetric": "" },
       },
       {
-        context: ["/exchange-rate"],
-        target: process.env.AWS_EXCHANGE_RATE,
-        secure: true,
-        changeOrigin: true,
-        pathRewrite: { "^/exchange-rate": "" },
-      },
-      {
         context: ["/x/tweet"],
         target: process.env.AWS_X_TWEET,
         secure: true,

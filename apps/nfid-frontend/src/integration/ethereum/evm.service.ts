@@ -57,6 +57,7 @@ import { KEY_ETH_ADDRESS } from "packages/integration/src/lib/authentication/sto
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
 import { ALCHEMY_CHAIN_MAP } from "../nft/constants/constants"
 import { withRetry } from "./utils"
+import { createInfuraProvider } from "./infura/infura-provider"
 
 export type EvmNftStandard = "ERC-721" | "ERC-1155" | "ERC-404"
 
@@ -192,7 +193,7 @@ export abstract class EVMService {
   protected ckEthNetworkFee: bigint = CKETH_NETWORK_FEE
 
   constructor() {
-    this.provider = new InfuraProvider(ChainId.ETH, INFURA_API_KEY)
+    this.provider = createInfuraProvider(ChainId.ETH)
   }
 
   public async getQuickAddress() {

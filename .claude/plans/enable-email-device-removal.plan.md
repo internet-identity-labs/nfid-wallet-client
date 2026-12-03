@@ -1,8 +1,9 @@
 # Plan: Enable Email Device Removal
 
-> Status: IMPLEMENTED — increment 2 (passkey re-auth) done, awaiting engineer review; increment 1 complete
+> Status: IMPLEMENTED — increment 3 (UI) done; all increments complete
 > Spec: .claude/specs/enable-email-device-removal.spec.md
 > Created: 2026-09-02
+> Branch: feature/sc-19803-implement-client-ui-for-email-device-removal
 
 ## Summary
 
@@ -31,6 +32,9 @@ Jotai, no SWR. Mirrors the structure and conventions of
 | `packages/integration/src/lib/delete-account/service/passkey-deletion.service.ts` | **Increment 2.** Remove the local `PasskeySignIdentity` class + `PasskeyCredential` type + now-unused imports; `prepare()` body becomes `await reauthenticateWithPasskey(plan.account.access_points)` inside its existing `try/catch` that maps to `DeletionError`. Behaviour-preserving. |
 | `packages/integration/src/lib/device/email-device.service.ts`                     | **Increment 2.** In `removeEmailDevice()`, after the not-found and spare-auth guards pass and before `im.remove_access_point`, `await reauthenticateWithPasskey(accessPoints)`.                                                                                                           |
 | `packages/integration/src/lib/device/email-device.service.spec.ts`                | **Increment 2.** `jest.mock` the re-auth helper; assert it is awaited before `im.remove_access_point`, and not called when either guard fails.                                                                                                                                            |
+| `apps/nfid-frontend/src/features/security/index.tsx`                              | **Increment 3 (UI).** Add `useSWR("spareDevices", …)` for `hasSpareDevices`; add `handleRemoveEmail` callback; pass both to `<PrimarySignInMethod>`.                                                                                                                                      |
+| `apps/nfid-frontend/src/features/security/components/primary-sign-in-method.tsx`  | **Increment 3 (UI).** Accept `hasSpareDevices` + `onRemoveEmail` props; render `<RemoveEmailDevice>` on the email row when `hasSpareDevices` is true.                                                                                                                                     |
+| `apps/nfid-frontend/src/features/security/components/remove-email-device.tsx`     | **Increment 3 (UI).** New component: trash icon + confirmation modal (`ModalComponent`); calls `onRemoveEmail` on confirm.                                                                                                                                                                |
 
 ## Types
 
@@ -183,6 +187,13 @@ export const emailDeviceService = new EmailDeviceService()
 - [x] `yarn nx build integration` — tsc clean
 
 **Not done (out of scope / deferred):** `reauthenticationService` is not added to `packages/integration/src/index.ts` (mirrors `passkeyDeletionService`, which is also not in the barrel — only `deleteAccountService` / `emailDeviceService` are). `delete-account.service.spec.ts` untouched: it never exercises `passkeyDeletionService.prepare()` (its `createAccount` helper leaves `is2fa_enabled` false, so `isApplicable` returns false), and the refactor is behaviour-preserving.
+
+### Increment 3 — UI wiring
+
+- [x] Add `useSWR("spareDevices", () => emailDeviceService.hasSpareDevices())` to `security/index.tsx`; add `handleRemoveEmail` callback (no `setIsLoading` — loading owned by the component); pass `hasSpareDevices` and `onRemoveEmail` to `<PrimarySignInMethod>`
+- [x] Update `primary-sign-in-method.tsx`: accept `hasSpareDevices: boolean` + `onRemoveEmail: () => Promise<void>` props; render `<RemoveEmailDevice>` on the email row when `hasSpareDevices` is true
+- [x] Create `remove-email-device.tsx`: trash icon + `ModalComponent` confirmation dialog; own `isLoading` state drives the Remove button spinner; calls `onRemoveEmail()` on confirm
+- [x] `npx tsc --noEmit -p apps/nfid-frontend/tsconfig.app.json` — clean
 
 ### Verification
 

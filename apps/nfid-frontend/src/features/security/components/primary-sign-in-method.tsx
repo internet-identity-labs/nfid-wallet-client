@@ -10,6 +10,7 @@ import { useSWR } from "@nfid/swr"
 
 import { fetchAllDevices } from "frontend/integration/internet-identity"
 import { DeviceIconDecider } from "@nfid-frontend/ui"
+import { RemoveEmailDevice } from "./remove-email-device"
 
 type AccessPoint = {
   device: string
@@ -26,9 +27,13 @@ type PrimarySignInMethodProps = {
     principalId: string
     accessPoints: AccessPoint[]
   }
+  hasSpareDevices: boolean
+  onRemoveEmail: () => Promise<void>
 }
 export const PrimarySignInMethod: React.FC<PrimarySignInMethodProps> = ({
   profile,
+  hasSpareDevices,
+  onRemoveEmail,
 }) => {
   const activeDevicePrincipalId = authState.get().activeDevicePrincipalId
   const { data: iiDevices } = useSWR(
@@ -68,16 +73,24 @@ export const PrimarySignInMethod: React.FC<PrimarySignInMethodProps> = ({
   }
   if (profile?.email)
     return (
-      <div className="flex space-x-2.5 items-center">
-        <div className="w-10 h-10 p-2 rounded-full">
-          <DeviceIconDecider icon={isGoogleUser ? Icon.google : Icon.email} />
+      <div className="flex items-center justify-between w-full">
+        <div className="flex space-x-2.5 items-center">
+          <div className="w-10 h-10 p-2 rounded-full">
+            <DeviceIconDecider icon={isGoogleUser ? Icon.google : Icon.email} />
+          </div>
+          <div>
+            <p className="text-sm leading-[23px]">{profile.email}</p>
+            <p className="text-xs leading-4 text-gray-400 dark:text-zinc-500">
+              {isGoogleUser ? "Google" : "Email"} sign in
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="text-sm leading-[23px]">{profile.email}</p>
-          <p className="text-xs leading-4 text-gray-400 dark:text-zinc-500">
-            {isGoogleUser ? "Google" : "Email"} sign in
-          </p>
-        </div>
+        {hasSpareDevices && (
+          <RemoveEmailDevice
+            onRemoveEmail={onRemoveEmail}
+            email={profile.email}
+          />
+        )}
       </div>
     )
 

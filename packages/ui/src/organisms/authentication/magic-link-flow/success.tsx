@@ -16,7 +16,7 @@ export const EmailMagicLinkSuccess = () => {
       <img
         src={isDark ? ImageVerifiedDark : ImageVerified}
         alt="verified"
-        className="w-full h-56 my-10"
+        className="w-[300px] max-w-full my-10"
       />
       <p className="text-sm text-center dark:text-white">
         You can close this window

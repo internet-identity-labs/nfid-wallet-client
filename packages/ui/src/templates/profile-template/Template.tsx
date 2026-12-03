@@ -96,6 +96,8 @@ import BtcBannerBg from "../assets/btc-banner.png"
 import DappsBannerBg from "../assets/dapps-banner.png"
 import AddressBookBannerBg from "../assets/address-book-banner.png"
 import PromotedDappBannerBg from "../assets/promoted-dapp-banner.png"
+import VaultsBannerBg from "../assets/vaults-banner.png"
+import MarketplaceBannerBg from "../assets/marketplace-banner.png"
 
 interface IProfileTemplate extends HTMLAttributes<HTMLDivElement> {
   pageTitle?: string
@@ -162,6 +164,14 @@ const ProfileTemplate: FC<IProfileTemplate> = ({
 
   const handleNavigateAddressBook = () => {
     navigate(ProfileConstants.addressBook)
+  }
+
+  const handleNavigateVaults = () => {
+    navigate(ProfileConstants.vaults)
+  }
+
+  const handleNavigateMarketplace = () => {
+    navigate(`${ProfileConstants.base}/${ProfileConstants.marketplace}`)
   }
 
   const handleNavigateDiscovery = () => {
@@ -587,13 +597,13 @@ const ProfileTemplate: FC<IProfileTemplate> = ({
             <span className="font-semibold">less than $0.01.</span>
           </div>
           <div className="justify-between lg:flex">
-            <ul className="text-sm leading-[18px] list-none ml-0 mb-2 lg:mb-0">
-              <li className="mb-2">• Trade runes on Odin.fun</li>
-              <li>• Send to friends & family</li>
+            <ul className="text-sm leading-[18px] list-none !ml-0 mb-2 lg:mb-0">
+              <li className="mb-2 list-none">• Trade runes on Odin.fun</li>
+              <li className="list-none">• Send to friends & family</li>
             </ul>
-            <ul className="text-sm leading-[18px] list-none ml-0">
-              <li className="mb-2">• Use across other ICP apps</li>
-              <li>• Convert 1:1 with BTC at any time</li>
+            <ul className="text-sm leading-[18px] list-none !ml-0">
+              <li className="mb-2 list-none">• Use across other ICP apps</li>
+              <li className="list-none">• Convert 1:1 with BTC at any time</li>
             </ul>
           </div>
         </>
@@ -617,7 +627,7 @@ const ProfileTemplate: FC<IProfileTemplate> = ({
       ],
     },
     {
-      id: "showIcpDapps",
+      id: "showIcpDappsBanner",
       title: "Explore dApps on ICP ecosystem",
       text: (
         <div className="text-sm leading-[21px]">
@@ -639,7 +649,7 @@ const ProfileTemplate: FC<IProfileTemplate> = ({
       ],
     },
     {
-      id: "showAddressBook",
+      id: "showAddressBookBanner",
       title: "Simplify your transactions with Address Book",
       text: (
         <div className="text-sm leading-[21px]">
@@ -658,6 +668,47 @@ const ProfileTemplate: FC<IProfileTemplate> = ({
           type: "stroke",
           classnames: "bg-white dark:!text-black border-0 w-full md:w-[120px]",
           handler: handleNavigateAddressBook,
+        },
+      ],
+    },
+    {
+      id: "showVaultsBanner",
+      title: "Vaults",
+      text: (
+        <div className="text-sm leading-[21px]">
+          Vaults is the only way to securely manage assets without government
+          intervention, trusting a corporation, or fearing wallet loss.
+        </div>
+      ),
+      image: VaultsBannerBg,
+      isStoredInLocalStorage: true,
+      actions: [
+        {
+          text: "Explore",
+          type: "stroke",
+          classnames: "bg-white dark:!text-black border-0 w-full md:w-[120px]",
+          handler: handleNavigateVaults,
+        },
+      ],
+    },
+    {
+      id: "showMarketplaceBanner",
+      title: "NFT Marketplace",
+      text: (
+        <div className="text-sm leading-[21px]">
+          Browse ICP collections, list your assets for sale, and buy NFTs in
+          just a few taps. Every trade settles in seconds with near-zero gas
+          fees, all inside your self-custody wallet.
+        </div>
+      ),
+      image: MarketplaceBannerBg,
+      isStoredInLocalStorage: true,
+      actions: [
+        {
+          text: "Explore",
+          type: "stroke",
+          classnames: "bg-white dark:!text-black border-0 w-full md:w-[120px]",
+          handler: handleNavigateMarketplace,
         },
       ],
     },

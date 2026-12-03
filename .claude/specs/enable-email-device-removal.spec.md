@@ -2,34 +2,32 @@
 
 > Status: APPROVED
 > Created: 2026-09-02
-> Version tag: v1.9.0
+> Version tag: v1.9.1
 
 ## Overview
 
 Today the email login device (the `{ Email: null }` access point) can only be observed in
 Security settings — deletion is prohibited. This feature lifts that restriction, but only
 when the account still has safe fallback authentication after the email is gone: at least
-one non-legacy passkey **and** a recovery phrase. The work in this spec is **integration
-layer only** — a new `emailDeviceService` in the shared `@nfid/integration` package that
-exposes a `hasSpareDevices()` predicate and a guarded `removeEmailDevice()`. All UI wiring
-(showing the delete control, confirmation dialog, toasts, list refresh) is out of scope and
-will be done by another developer on top of this service.
+one non-legacy passkey **and** a recovery phrase. The integration layer (`emailDeviceService`
+in `@nfid/integration`) is complete. The UI wires up the service: a trash icon appears on
+the email row when `hasSpareDevices()` is true, and clicking it opens a confirmation modal
+before calling `removeEmailDevice()`.
 
 ## Scope
 
-- **App/area:** `packages/integration/src/lib/device/` (new folder in the shared
-  `@nfid/integration` package). Exported from `packages/integration/src/index.ts`.
-- **Entry point:** Consumers import `emailDeviceService` from `@nfid/integration` and call
-  `hasSpareDevices()` to decide whether to render/enable a delete affordance for the email
-  device, and `removeEmailDevice()` to perform the removal.
+- **App/area:**
+  - `packages/integration/src/lib/device/` — complete (v1.9.0).
+  - `apps/nfid-frontend/src/features/security/index.tsx` — `useSWR("spareDevices", …)` + `handleRemoveEmail` callback; passes both to `<PrimarySignInMethod>`.
+  - `apps/nfid-frontend/src/features/security/components/primary-sign-in-method.tsx` — accepts `hasSpareDevices` + `onRemoveEmail` props; renders `<RemoveEmailDevice>` on the email row when `hasSpareDevices` is true.
+  - `apps/nfid-frontend/src/features/security/components/remove-email-device.tsx` — new component: trash icon + `ModalComponent` confirmation dialog with Cancel / Remove buttons; owns its loading state; calls `onRemoveEmail()` on confirm.
+- **Entry point:** Security page loads; `hasSpareDevices()` is polled via SWR. When true, a trash icon appears next to the email sign-in row. Clicking it opens a confirmation modal; confirming calls `removeEmailDevice()`, then refreshes devices, spare-devices, and profile.
 - **Exit state:** `removeEmailDevice()` resolves when the email access point has been
   removed from Identity Manager; rejects with `NoSpareAuthMethodError` when the
   spare-device precondition is not met, or `EmailDeviceNotFoundError` when there is no
   email access point.
 
 ## User Flow
-
-_(Service-level flow; UI is a separate task.)_
 
 1. Security screen loads the user's devices and calls `emailDeviceService.hasSpareDevices()`.
 2. `hasSpareDevices()` calls `im.get_account()`, reads `account.access_points`, and returns:

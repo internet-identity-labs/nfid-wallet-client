@@ -10,6 +10,9 @@ import {
 import {
   deleteAccountService,
   DeletionMode,
+  emailDeviceService,
+  EmailDeviceNotFoundError,
+  NoSpareAuthMethodError,
   Icon,
   IncorrectSeedPhraseError,
   PasskeyNotConfirmedError,
@@ -52,6 +55,12 @@ const SecurityPage: FC<SecurityPageProps> = memo(
       useState(false)
     const [accountDeletionSteps, setAccountDeletionSteps] = useState<Plan>()
     const [isDeletionLoading, setIsDeletionLoading] = useState(false)
+
+    const { data: hasSpareDevices, mutate: refetchSpareDevices } = useSWR(
+      profile?.anchor ? [profile.anchor.toString(), "spareDevices"] : null,
+      () => emailDeviceService.hasSpareDevices(),
+      { revalidateOnFocus: false },
+    )
 
     const {
       data: devices,
@@ -127,6 +136,32 @@ const SecurityPage: FC<SecurityPageProps> = memo(
       },
       [accountDeletionSteps],
     )
+
+    const handleRemoveEmail = useCallback(async () => {
+      try {
+        await emailDeviceService.removeEmailDevice()
+        await Promise.all([
+          refetchDevices(),
+          refetchSpareDevices(),
+          refreshProfile(),
+        ])
+      } catch (e) {
+        if (e instanceof EmailDeviceNotFoundError) {
+          toaster.error("No email device found on this account.")
+        } else if (e instanceof NoSpareAuthMethodError) {
+          toaster.error(
+            "A passkey and recovery phrase are required before removing your email.",
+          )
+        } else if (e instanceof PasskeyNotConfirmedError) {
+          toaster.error("Passkey confirmation was cancelled or failed.")
+        } else {
+          toaster.error(
+            (e as Error).message ?? "Failed to remove email device.",
+          )
+        }
+        throw e
+      }
+    }, [refetchDevices, refetchSpareDevices, refreshProfile])
 
     const handleWithLoading: IHandleWithLoading = useCallback(
       async (action, callback) => {
@@ -260,7 +295,13 @@ const SecurityPage: FC<SecurityPageProps> = memo(
         setWalletTheme={setWalletTheme}
       >
         <Security
-          primarySignInElement={<PrimarySignInMethod profile={profile} />}
+          primarySignInElement={
+            <PrimarySignInMethod
+              profile={profile}
+              hasSpareDevices={hasSpareDevices ?? false}
+              onRemoveEmail={handleRemoveEmail}
+            />
+          }
           showCreatePasskeyOnCanister={showCreatePasskeyOnCanister}
           toggleElement={
             <Toggle

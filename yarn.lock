@@ -9038,10 +9038,10 @@ case-sensitive-paths-webpack-plugin@^2.4.0:
   resolved "https://registry.yarnpkg.com/case-sensitive-paths-webpack-plugin/-/case-sensitive-paths-webpack-plugin-2.4.0.tgz#db64066c6422eed2e08cc14b986ca43796dbc6d4"
   integrity sha512-roIFONhcxog0JSSWbvVAh3OocukmSgpqOH6YpMkCvav/ySIV3JKg4Dc8vYtQjYi/UxpNE36r/9v+VqTQqgkYmw==
 
-cbor@10.0.12:
-  version "10.0.12"
-  resolved "https://registry.yarnpkg.com/cbor/-/cbor-10.0.12.tgz#2ae291481ef6f28127ba39a9f8ee22f29677e04f"
-  integrity sha512-exQDevYd7ZQLP4moMQcZkKCVZsXLAtUSflObr3xTh4xzFIv/xBCdvCd6L259kQOUP2kcTC0jvC6PpZIf/WmRXA==
+cbor@11.0.1:
+  version "11.0.1"
+  resolved "https://registry.yarnpkg.com/cbor/-/cbor-11.0.1.tgz#ecb95136282bf4f2584d1d14ca499d7a26e8755c"
+  integrity sha512-v5N7/dRnfwJkfsI6Qg1PYglBudbnsazfqPI44GnAY8zt/m6S/XGp1uUO1uHMRctwGeF1I4FLhUqVvPkuMnUt6A==
   dependencies:
     nofilter "^3.0.2"
 

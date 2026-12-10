@@ -76,7 +76,7 @@
     "date-fns": "4.4.0",
     "dompurify": "3.5.0",
     "ethers": "6.17.0",
-    "framer-motion": "14.14.0",
+    "framer-motion": "15.0.1",
     "html5-qrcode": "^2.3.8",
     "idb": "8.0.4",
     "jose": "6.2.18",

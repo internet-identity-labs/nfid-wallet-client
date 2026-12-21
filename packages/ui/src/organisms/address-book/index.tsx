@@ -166,7 +166,7 @@ export const AddressBook: FC<AddressBookProps> = ({
             </div>
             <Button
               id="addAddress"
-              className="mt-5 w-[144px]"
+              className="mt-5 min-w-[144px]"
               innerClassName="!space-x-1 !h-[40px] !md:h-full"
               icon={<IconCmpPlus className="w-[18px] h-[18px] text-white" />}
               onClick={() => setIsModalOpen(true)}
@@ -192,7 +192,7 @@ export const AddressBook: FC<AddressBookProps> = ({
               />
               <Button
                 id="addAddress"
-                className="w-[144px]"
+                className="min-w-[144px]"
                 innerClassName="!space-x-1 !h-[40px] !md:h-full"
                 icon={<IconCmpPlus className="w-[18px] h-[18px] text-white" />}
                 onClick={() => setIsModalOpen(true)}

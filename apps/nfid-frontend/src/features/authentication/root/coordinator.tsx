@@ -525,7 +525,9 @@ export default function AuthenticationCoordinator({
                         "It seems like the process was interrupted. Feel free to try again!",
                       )
                     } else {
-                      toaster.error(msg)
+                      toaster.error(
+                        "Unable to create a passkey. Please try again or use another sign-in method.",
+                      )
                       if (msg.includes("publickey-credentials-create")) {
                         send({ type: "PASSKEY_FAILED" })
                       }

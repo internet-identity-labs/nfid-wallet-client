@@ -9,7 +9,7 @@ export const EmailMagicLinkSuccess = () => {
   const isDark = useDarkTheme()
   return (
     <>
-      <AuthAppMeta title="Email verified" />
+      <AuthAppMeta title="Email verified" isIdentityKit />
       <p className="text-sm text-center dark:text-white">
         You’re connected. Please return to the original tab.
       </p>

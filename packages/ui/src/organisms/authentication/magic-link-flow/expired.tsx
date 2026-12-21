@@ -5,7 +5,7 @@ import ImageExpired from "../images/expired.png"
 export const EmailMagicLinkExpired = () => {
   return (
     <>
-      <AuthAppMeta title="Link expired" />
+      <AuthAppMeta title="Link expired" isIdentityKit />
       <p className="text-sm text-center dark:text-white">
         Links expire after 15 minutes, and can only be used once. Request a new
         link from the NFID connect screen.

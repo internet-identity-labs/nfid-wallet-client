@@ -157,6 +157,45 @@ export type MarketplaceErrorCause =
   /** The collection refused an ICRC-7 transfer. */
   | { kind: "transferFailed"; reason: string }
 
+const MARKETPLACE_ERROR_MESSAGES: Record<
+  MarketplaceErrorCause["kind"],
+  string
+> = {
+  notConfigured: "Marketplace is not configured.",
+  unauthorized: "You are not authorized.",
+  anonymousCaller: "Please connect your wallet.",
+  collectionNotFound: "Collection not found.",
+  collectionNotAllowed: "This collection is not supported.",
+  priceTooLow: "The listing price is too low.",
+  notOwner: "You don't own this NFT.",
+  notApproved: "NFT approval is required.",
+  alreadyListed: "This NFT is already listed.",
+  listingNotFound: "Listing not found.",
+  listingNotActive: "This NFT has just been sold or delisted.",
+  purchaseInProgress:
+    "Someone is buying this NFT right now. Try again in a minute.",
+  cannotBuyOwnListing: "You can't buy your own listing.",
+  nftUnavailable: "This NFT is unavailable.",
+  paymentFailed: "Payment failed.",
+  callFailed: "Something went wrong. Please try again.",
+  txNotFound: "Transaction not found.",
+  invalidTxState: "Invalid transaction state.",
+  approvalFailed: "NFT approval failed.",
+  transferFailed: "NFT transfer failed.",
+}
+
+const RETRIABLE_ERRORS: MarketplaceErrorCause["kind"][] = [
+  "paymentFailed",
+  "callFailed",
+  "transferFailed",
+  "approvalFailed",
+]
+
+export const isRetriableMarketplaceError = (error: unknown): boolean => {
+  if (!(error instanceof MarketplaceError)) return false
+  return RETRIABLE_ERRORS.includes(error.cause.kind)
+}
+
 export class MarketplaceError extends Error {
   constructor(public readonly cause: MarketplaceErrorCause) {
     super(
@@ -165,6 +204,10 @@ export class MarketplaceError extends Error {
         : cause.kind,
     )
     this.name = "MarketplaceError"
+  }
+
+  get userMessage(): string {
+    return MARKETPLACE_ERROR_MESSAGES[this.cause.kind]
   }
 }
 

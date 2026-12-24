@@ -31,12 +31,13 @@ export interface ListNFTUiProps {
   onSelectNFT: (nft: NFT) => void
   selectedNFT: NFT | undefined
   submit: (values: any) => Promise<void>
+  retry: (values: any) => Promise<void>
   isSuccessOpen: boolean
   onClose: () => void
   status: SendStatus
   token: FT | undefined
   minPrice: number
-  error: string | undefined
+  error: { msg: string; isRetriable: boolean } | undefined
   listedNftKeys?: Set<string>
 }
 
@@ -47,6 +48,7 @@ export const ListNFTUi: FC<ListNFTUiProps> = ({
   onSelectNFT,
   selectedNFT,
   submit,
+  retry,
   isSuccessOpen,
   onClose,
   status,
@@ -84,6 +86,7 @@ export const ListNFTUi: FC<ListNFTUiProps> = ({
         error={error}
         isListing
         price={amount as string}
+        retry={handleSubmit(retry)}
       />
       <div className="text-xs font-inter">
         <div className="leading-10 text-[20px] font-bold">List for sale</div>

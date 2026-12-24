@@ -13,12 +13,16 @@ import { useTokensInit } from "packages/ui/src/organisms/send-receive/hooks/toke
 
 import { FormValues, SendStatus } from "../types"
 import { FormProvider, useForm } from "react-hook-form"
-import { marketplaceService } from "@nfid/integration/marketplace"
+import {
+  isRetriableMarketplaceError,
+  MarketplaceError,
+  marketplaceService,
+} from "@nfid/integration/marketplace"
 import { E8S, ICP_CANISTER_ID } from "@nfid/integration/token/constants"
 import { fetchSellerListings } from "frontend/features/marketplace/utils"
 import { icrc7Source } from "frontend/integration/nft/sources/icrc7-source"
 
-const DEFAULT_EARN_ERROR = "Something went wrong. Please try again later."
+const DEFAULT_LIST_ERROR = "Something went wrong. Please try again later."
 
 interface ListNFTProps {
   preselectedListing?: { id: bigint; collectionId: string }
@@ -36,7 +40,9 @@ export const ListNFT = ({
   const [selectedNFT, setSelectedNFT] = useState<NFT | undefined>(undefined)
   const [isSuccessOpen, setIsSuccessOpen] = useState(false)
   const [status, setStatus] = useState(SendStatus.PENDING)
-  const [error, setError] = useState<string | undefined>()
+  const [error, setError] = useState<
+    { msg: string; isRetriable: boolean } | undefined
+  >()
   const { identity } = useIdentity()
 
   const formMethods = useForm<FormValues>({
@@ -120,20 +126,31 @@ export const ListNFT = ({
           setStatus(SendStatus.COMPLETED)
         })
         .catch((e) => {
+          const message =
+            e instanceof MarketplaceError ? e.userMessage : DEFAULT_LIST_ERROR
           console.error(
             `List NFT error: ${
               (e as Error).message ? (e as Error).message : e
             }`,
           )
-          setErrorMessage("Something went wrong")
+          setErrorMessage(message)
           setStatus(SendStatus.FAILED)
-          setError(DEFAULT_EARN_ERROR)
+          setError({
+            msg: message,
+            isRetriable: isRetriableMarketplaceError(e),
+          })
         })
 
       return
     },
     [selectedNFT, setErrorMessage, setSuccessMessage, identity],
   )
+
+  const retry = async (values: { amount: string }) => {
+    setStatus(SendStatus.PENDING)
+    setError(undefined)
+    submit(values)
+  }
 
   return (
     <FormProvider {...formMethods}>
@@ -144,6 +161,7 @@ export const ListNFT = ({
         onSelectNFT={setSelectedNFT}
         selectedNFT={selectedNFT}
         submit={submit}
+        retry={retry}
         isSuccessOpen={isSuccessOpen}
         onClose={onClose}
         status={status}

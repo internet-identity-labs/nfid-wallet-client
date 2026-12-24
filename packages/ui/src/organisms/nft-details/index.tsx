@@ -212,7 +212,6 @@ export const NFTDetails: FC<NFTDetailsProps> = memo(
                               </span>
                             </div>
                           </div>
-
                           {isOwner
                             ? !isViewOnlyMode && (
                                 <Button

@@ -11,7 +11,11 @@ import {
   fetchBuyQuote,
   fetchListingById,
 } from "frontend/features/marketplace/utils"
-import { marketplaceService } from "@nfid/integration/marketplace"
+import {
+  isRetriableMarketplaceError,
+  MarketplaceError,
+  marketplaceService,
+} from "@nfid/integration/marketplace"
 import { mutate } from "@nfid/swr"
 import { icrc7Source } from "frontend/integration/nft/sources/icrc7-source"
 
@@ -22,7 +26,7 @@ interface BuyNFTProps {
   setSuccessMessage: (message: string) => void
 }
 
-const DEFAULT_EARN_ERROR = "Something went wrong. Please try again later."
+const DEFAULT_BUY_ERROR = "Something went wrong. Please try again later."
 
 export const BuyNFT = ({
   preselectedListing,
@@ -32,7 +36,9 @@ export const BuyNFT = ({
 }: BuyNFTProps) => {
   const [isSuccessOpen, setIsSuccessOpen] = useState(false)
   const [status, setStatus] = useState(SendStatus.PENDING)
-  const [error, setError] = useState<string | undefined>()
+  const [error, setError] = useState<
+    { msg: string; isRetriable: boolean } | undefined
+  >()
   const { identity } = useIdentity()
 
   const { data: listing, isLoading: isListingsLoading } = useSWR(
@@ -89,16 +95,29 @@ export const BuyNFT = ({
         setStatus(SendStatus.COMPLETED)
       })
       .catch((error) => {
+        const message =
+          error instanceof MarketplaceError
+            ? error.userMessage
+            : DEFAULT_BUY_ERROR
         console.error(
           `Buy NFT error: ${
             (error as Error).message ? (error as Error).message : error
           }`,
         )
-        setErrorMessage(DEFAULT_EARN_ERROR)
+        setErrorMessage(message)
         setStatus(SendStatus.FAILED)
-        setError(DEFAULT_EARN_ERROR)
+        setError({
+          msg: message,
+          isRetriable: isRetriableMarketplaceError(error),
+        })
       })
   }, [identity, setErrorMessage, setSuccessMessage, listing])
+
+  const retry = async () => {
+    setStatus(SendStatus.PENDING)
+    setError(undefined)
+    submit()
+  }
 
   return (
     <>
@@ -110,6 +129,7 @@ export const BuyNFT = ({
         isLoading={isListingsLoading || isQuoteLoading}
         icpToken={icpToken}
         onBuy={submit}
+        onRetry={retry}
         status={status}
         buyQuote={buyQuote}
       />

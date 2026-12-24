@@ -47,18 +47,18 @@ export const RemoveEmailDevice: React.FC<RemoveEmailDeviceProps> = ({
           <Button
             type="stroke"
             onClick={() => setIsModalVisible(false)}
-            className="w-full"
+            className="flex-[1_1_0%] sm:flex-1 min-w-0"
           >
             Cancel
           </Button>
           <Button
-            className="w-full"
+            className="flex-[2_1_0%] sm:flex-1 min-w-0"
             type="red"
             onClick={handleConfirm}
             disabled={isLoading}
             iconEnd={isLoading ? <Spinner /> : null}
           >
-            Remove
+            Remove email address
           </Button>
         </div>
       </ModalComponent>

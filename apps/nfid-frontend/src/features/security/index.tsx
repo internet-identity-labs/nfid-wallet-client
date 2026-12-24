@@ -152,14 +152,15 @@ const SecurityPage: FC<SecurityPageProps> = memo(
           toaster.error(
             "A passkey and recovery phrase are required before removing your email.",
           )
-        } else if (e instanceof PasskeyNotConfirmedError) {
+        } else if (
+          e instanceof PasskeyNotConfirmedError ||
+          (e instanceof DOMException && e.name === "NotAllowedError")
+        ) {
           toaster.error("Passkey confirmation was cancelled or failed.")
         } else {
-          toaster.error(
-            (e as Error).message ?? "Failed to remove email device.",
-          )
+          toaster.error("Failed to remove email device.")
         }
-        throw e
+        console.error("Remove email device error: ", e)
       }
     }, [refetchDevices, refetchSpareDevices, refreshProfile])
 

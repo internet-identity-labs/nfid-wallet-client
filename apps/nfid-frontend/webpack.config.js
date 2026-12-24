@@ -533,6 +533,13 @@ export default {
         pathRewrite: { "^/ic-explorer": "" },
       },
       {
+        context: ["/entrepot"],
+        target: "https://us-central1-entrepot-api.cloudfunctions.net",
+        secure: true,
+        changeOrigin: true,
+        pathRewrite: { "^/entrepot": "" },
+      },
+      {
         context: ["/api"],
         target: `http://0.0.0.0:${DFX_PORT}`,
       },

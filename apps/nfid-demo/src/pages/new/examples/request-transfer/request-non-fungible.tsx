@@ -11,7 +11,7 @@ import { ExampleError } from "../../error"
 import { ExampleMethod } from "../../method"
 import { SectionTemplate } from "../../section"
 
-const API = "https://us-central1-entrepot-api.cloudfunctions.net/api"
+const API = "entrepot/api"
 const CODE_SNIPPET = `const { data: nfid } = useSWRImmutable("nfid", () =>
   NFID.init({ origin: NFID_PROVIDER_URL }),
 )

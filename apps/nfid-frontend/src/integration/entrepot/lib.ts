@@ -19,7 +19,7 @@ import {
   UserNFTDetails,
 } from "./types"
 
-const API = "https://us-central1-entrepot-api.cloudfunctions.net/api"
+const API = "entrepot/api"
 const TREASURECANISTER = "yigae-jqaaa-aaaah-qczbq-cai"
 
 let collectionsCache: Promise<CollectionCache>

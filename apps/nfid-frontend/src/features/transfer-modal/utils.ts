@@ -111,7 +111,7 @@ export const validateAccountId = (address: string): boolean | string => {
     addressValidationService.isValidAccountIdentifier(address)
 
   if (!isAccountIdentifier) {
-    return "Invalid accound ID"
+    return "Invalid account ID"
   } else return true
 }
 
@@ -125,7 +125,7 @@ export const validateICPAddress = (address: string): boolean | string => {
       decodeIcrcAccount(address)
       return true
     } catch (_e) {
-      return "Invalid wallet address or accound ID"
+      return "Invalid wallet address or account ID"
     }
   } else return true
 }
@@ -136,7 +136,7 @@ export const validateNftAddress = (address: string): boolean | string => {
     addressValidationService.isValidAccountIdentifier(address)
 
   if (!isPrincipal && !isAccountIdentifier) {
-    return "Invalid wallet address or accound ID"
+    return "Invalid wallet address or account ID"
   } else return true
 }
 

@@ -18,7 +18,7 @@ import { Tokens } from "../tokens"
 import { FT } from "frontend/integration/ft/ft"
 import { useDarkTheme } from "frontend/hooks"
 
-export interface PrivateAccounDetailstProps {
+export interface PrivateAccountDetailstProps {
   dappInfo: {
     app: DiscoveryAppData
     account: string
@@ -27,7 +27,7 @@ export interface PrivateAccounDetailstProps {
   isTokensLoading: boolean
 }
 
-export const PrivateAccountDetails: FC<PrivateAccounDetailstProps> = memo(
+export const PrivateAccountDetails: FC<PrivateAccountDetailstProps> = memo(
   ({ dappInfo, tokens, isTokensLoading }) => {
     const [isModalOpen, setIsModalOpen] = useState(false)
     const isDarkTheme = useDarkTheme()

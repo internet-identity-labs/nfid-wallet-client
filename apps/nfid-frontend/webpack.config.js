@@ -77,6 +77,11 @@ const icExplorerApiUrl =
     ? "https://api.icexplorer.io/api/dashboard/search"
     : "/ic-explorer/api/dashboard/search"
 
+const entrepotApiUrl =
+  isExampleBuild || isProduction
+    ? "https://us-central1-entrepot-api.cloudfunctions.net/api"
+    : "/entrepot/api"
+
 const removeAutoprefixerPlugin = (plugins) => {
   if (!Array.isArray(plugins)) {
     return plugins
@@ -419,6 +424,7 @@ function applyOverrides(config) {
   const canisterEnv = {
     ...(isExampleBuild ? {} : serviceConfig),
     IC_EXPLORER_API_URL: JSON.stringify(icExplorerApiUrl),
+    ENTREPOT_API_URL: JSON.stringify(entrepotApiUrl),
   }
 
   config.plugins.push(

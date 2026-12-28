@@ -76,6 +76,7 @@ const JEST_GLOBALS = {
   AWS_PUBLIC_KEY:
     "https://m81pwzeyke.execute-api.us-east-1.amazonaws.com/dev/publickey",
   IC_EXPLORER_API_URL: "https://api.icexplorer.io/api/dashboard/search",
+  ENTREPOT_API_URL: "https://us-central1-entrepot-api.cloudfunctions.net/api",
   ALCHEMY_API_KEY: "",
   ETHERSCAN_API_KEY: "",
   INFURA_API_KEY: "",

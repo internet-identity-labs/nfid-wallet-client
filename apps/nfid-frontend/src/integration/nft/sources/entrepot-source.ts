@@ -6,7 +6,7 @@ import { IcpNftToken } from "src/integration/nft/sources/nft-sources-types"
 
 import { ttlCacheService } from "@nfid/client-db"
 
-export const ENTREPOT_API = "entrepot/api"
+export const ENTREPOT_API = ENTREPOT_API_URL
 export const ENTREPOT_COLLECTIONS_CACHE_NAME = "ICP_NFT_ENTREPOT_COLLECTIONS"
 const COLLECTIONS_TTL_MS = 24 * 60 * 60 * 1000
 

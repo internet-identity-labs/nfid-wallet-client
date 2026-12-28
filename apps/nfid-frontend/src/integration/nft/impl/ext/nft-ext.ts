@@ -12,7 +12,7 @@ import { NFTDetails, TransactionRecord } from "src/integration/nft/nft"
 import { AssetPreview, TokenProperties } from "../nft-types"
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
 
-const TOKEN_API = "entrepot/api/token"
+const TOKEN_API = `${ENTREPOT_API_URL}/token`
 
 export class NftExt extends NftImpl {
   async getDetails(): Promise<NFTDetails> {

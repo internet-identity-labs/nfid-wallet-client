@@ -44,6 +44,22 @@ export const DelistNFTUi: FC<DelistNFTUiProps> = ({
 }) => {
   const [isDelisting, setIsDelisting] = useState(false)
 
+  if (!isLoading && !listing)
+    return (
+      <div className="flex flex-col items-center justify-center text-center h-[440px] relative">
+        <p className="text-sm text-gray-500 dark:text-zinc-400 mb-[48px]">
+          This listing could not be found.
+        </p>
+        <Button
+          type="stroke"
+          className="absolute bottom-0 left-0 w-full mt-auto"
+          onClick={onClose}
+        >
+          Close
+        </Button>
+      </div>
+    )
+
   if (isLoading || !listing || !icpToken || !buyQuote)
     return (
       <BlurredLoader

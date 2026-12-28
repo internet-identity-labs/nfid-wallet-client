@@ -1,3 +1,4 @@
+/* eslint-disable @nx/enforce-module-boundaries */
 import clsx from "clsx"
 import { Spinner } from "packages/ui/src/atoms/spinner"
 import { FC, useEffect, useState } from "react"
@@ -86,7 +87,12 @@ export const BridgeForm: FC<BridgeFormProps> = ({
     Boolean(bridgeError)
 
   return (
-    <div className={clsx(!isOpen && "hidden", isResponsive && "pb-[70px]")}>
+    <div
+      className={clsx(
+        !isOpen && "hidden",
+        (isResponsive || !!bridgeError) && "pb-[70px]",
+      )}
+    >
       <div>
         <div
           className={clsx(

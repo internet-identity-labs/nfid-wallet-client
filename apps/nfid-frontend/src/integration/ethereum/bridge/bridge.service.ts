@@ -323,7 +323,7 @@ class BridgeService {
     const provider = this.getProvider(chainId)
 
     const [balance, feeData] = await Promise.all([
-      provider.getBalance(this.address!),
+      withRetry(() => provider.getBalance(this.address!), 5, 500, 10_000),
       withRetry(() => provider.getFeeData()),
     ])
 

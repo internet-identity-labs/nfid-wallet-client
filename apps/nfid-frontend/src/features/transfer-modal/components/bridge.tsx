@@ -270,7 +270,13 @@ export const Bridge = ({
           setBridgeError(
             message.includes("404") || message.includes("No available quotes")
               ? "No route available for this token pair"
-              : message,
+              : message.includes("Insufficient funds")
+                ? message
+                : message.includes("429") ||
+                    message.includes("Too Many Requests") ||
+                    message.includes("timed out")
+                  ? "Network is busy, please try again in a moment"
+                  : "Something went wrong while calculating the fee",
           )
           setBridgeData(undefined)
         }

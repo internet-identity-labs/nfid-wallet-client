@@ -64,6 +64,7 @@ export interface TransferNFTUiProps {
   feeError?: string
   feeFormatted?: string
   feeFormattedUsd?: string
+  isUserListingsLoading?: boolean
 }
 
 export const TransferNFTUi: FC<TransferNFTUiProps> = ({
@@ -84,6 +85,7 @@ export const TransferNFTUi: FC<TransferNFTUiProps> = ({
   feeError,
   feeFormatted,
   feeFormattedUsd,
+  isUserListingsLoading,
 }) => {
   const [isAddressBookOpen, setIsAddressBookOpen] = useState(false)
   const [isCreateAddressBookModalOpen, setIsCreateAddressBookModalOpen] =
@@ -312,7 +314,9 @@ export const TransferNFTUi: FC<TransferNFTUiProps> = ({
             !selectedNFT ||
             Boolean(errors["to"]?.message) ||
             !to ||
-            (selectedNFT?.getMarketPlace() === MarketPlace.EVM && !feeFormatted)
+            (selectedNFT?.getMarketPlace() === MarketPlace.EVM &&
+              !feeFormatted) ||
+            !!isUserListingsLoading
           }
           className="absolute bottom-5 left-5 right-5 !w-auto"
           type="primary"

@@ -73,8 +73,6 @@ export const NFTs: FC<INFTs> = ({
     [nfts, search, searchTokens],
   )
 
-  console.log(nfts)
-
   return (
     <>
       {!!nfts && (

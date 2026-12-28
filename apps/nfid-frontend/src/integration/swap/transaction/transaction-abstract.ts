@@ -83,6 +83,10 @@ export abstract class AbstractSwapTransaction implements SwapTransaction {
     return this.startTime
   }
 
+  getUid(): string {
+    return this.uid
+  }
+
   getTransferNFIDId(): bigint | undefined {
     return this.transferNFIDId
   }

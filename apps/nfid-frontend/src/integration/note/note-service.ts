@@ -25,6 +25,7 @@ import {
   NOTE_MAX_LENGTH,
   NoteKeyable,
 } from "./note-key"
+import { IActivityAction } from "@nfid/integration/token/icrc1/types"
 
 const NOTES_CACHE_KEY = "notes_cache"
 const notesStorage = new Storage<Record<string, NoteEntry>>({
@@ -38,7 +39,10 @@ const toHex = (b: Uint8Array | number[]): string =>
 const buildNoteKey = (row: IActivityRow): NoteKeyable | null => {
   if (row.asset.type !== "ft") return null
   const { chainId, canister } = row.asset as ActivityAssetFT
-  if (chainId === ChainId.ICP) return new IcpNoteKey(BigInt(row.id), canister)
+  if (chainId === ChainId.ICP) {
+    if (row.action === IActivityAction.SWAP) return null
+    return new IcpNoteKey(BigInt(row.id), canister)
+  }
   if (isEvmToken(chainId)) return new EvmNoteKey(row.id, chainId)
   if (chainId === ChainId.BTC) return new BtcNoteKey(row.id)
   return null

@@ -13,11 +13,13 @@ import {
 } from "frontend/features/marketplace/utils"
 import {
   isRetriableMarketplaceError,
+  isPurchaseSuccessful,
   MarketplaceError,
   marketplaceService,
 } from "@nfid/integration/marketplace"
 import { mutate } from "@nfid/swr"
 import { icrc7Source } from "frontend/integration/nft/sources/icrc7-source"
+import { getBuyNFTStatusMessage } from "../utils"
 
 interface BuyNFTProps {
   preselectedListing: bigint | undefined
@@ -89,10 +91,17 @@ export const BuyNFT = ({
     setIsSuccessOpen(true)
     marketplaceService
       .buy(identity, listing.id)
-      .then(async () => {
-        await icrc7Source.invalidateFloorPrice(listing.collectionId)
-        setSuccessMessage(`NFT purchased successfully`)
-        setStatus(SendStatus.COMPLETED)
+      .then(async (tx) => {
+        if (isPurchaseSuccessful(tx)) {
+          await icrc7Source.invalidateFloorPrice(listing.collectionId)
+          setSuccessMessage(`NFT purchased successfully`)
+          setStatus(SendStatus.COMPLETED)
+        } else {
+          const message = getBuyNFTStatusMessage(tx.status, DEFAULT_BUY_ERROR)
+          setErrorMessage(message)
+          setStatus(SendStatus.FAILED)
+          setError({ msg: message, isRetriable: false })
+        }
       })
       .catch((error) => {
         const message =

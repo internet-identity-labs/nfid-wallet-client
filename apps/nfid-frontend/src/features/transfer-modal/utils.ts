@@ -53,6 +53,7 @@ import {
   AaveUserPosition,
   AaveSupportedChainId,
 } from "frontend/integration/aave"
+import { MarketplaceTx } from "@nfid/integration/marketplace"
 
 export enum AddressBookAction {
   CREATE = "CREATE",
@@ -663,3 +664,20 @@ export const updateNftList = async (
 /** ICRC-7 token id from the NFT id ("<collection>:<id>" or just "<id>"). */
 export const getIcrc7TokenId = (nftId: string): bigint =>
   BigInt(nftId.split(":").pop() ?? nftId)
+
+export const getBuyNFTStatusMessage = (
+  status: MarketplaceTx["status"],
+  defaultError: string,
+): string => {
+  switch (status) {
+    case "Refunded":
+      return "Purchase failed. Your ICP has been returned."
+    case "RefundPending":
+      return "Purchase failed. Your ICP is being returned."
+    case "NftTransferPending":
+    case "PaymentPending":
+      return "Your purchase is being processed. The NFT will appear in your wallet shortly."
+    default:
+      return defaultError
+  }
+}

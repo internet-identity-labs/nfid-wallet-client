@@ -45,7 +45,7 @@ export const getAllActivity = async (
     evmActivities,
   ] = await Promise.all([
     getIcrc1ActivitiesRows(limit, activeTokens),
-    getIcrc7ActivitiesRows(limit),
+    getIcrc7ActivitiesRows(),
     getSwapActivitiesRows(activeTokens),
     getBtcActivitiesRows(btcAddress),
     fetchEvmActivitiesSequentially(evmAddress, testnetEnabled),
@@ -121,7 +121,7 @@ export const getAllViewOnlyActivity = async (
 
   const [icrc1Activities, icrc7Activities] = await Promise.all([
     getIcpViewOnlyActivitiesRows(address, limit, activeTokens),
-    getIcrc7ActivitiesRows(limit, address),
+    getIcrc7ActivitiesRows(address),
   ])
   return [...icrc1Activities, ...icrc7Activities]
 }

@@ -101,7 +101,6 @@ export const mapIcrc7EventToRow = (
  * collections registered in the marketplace, except Spam and Hidden ones.
  */
 export const getIcrc7ActivitiesRows = async (
-  limit: number,
   address?: string,
 ): Promise<IActivityRow[]> => {
   try {
@@ -114,9 +113,9 @@ export const getIcrc7ActivitiesRows = async (
       collections.map((c) => c.canisterId),
       user,
     )
-    return events
-      .slice(0, limit)
-      .map((e) => mapIcrc7EventToRow(e, user, byId.get(e.collectionId)))
+    return events.map((e) =>
+      mapIcrc7EventToRow(e, user, byId.get(e.collectionId)),
+    )
   } catch (e) {
     console.error("Failed to load ICRC-7 activity", e)
     return []

@@ -1,3 +1,11 @@
+export function resolveIpfsUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined
+  if (url.startsWith("ipfs://")) {
+    return `https://gateway.pinata.cloud/ipfs/${url.slice(7)}`
+  }
+  return url
+}
+
 export async function withRetry<T>(
   fn: () => Promise<T>,
   retries = 5,

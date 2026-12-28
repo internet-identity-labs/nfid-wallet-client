@@ -10,7 +10,7 @@ import {
 } from "ethers"
 import { Address } from "../bitcoin/services/chain-fusion-signer.service"
 import { chainFusionSignerService } from "../bitcoin/services/chain-fusion-signer.service"
-import { withRetry } from "./utils"
+import { withRetry, resolveIpfsUrl } from "./utils"
 import { SignIdentity } from "@icp-sdk/core/agent"
 import { ethereumService } from "./eth/ethereum.service"
 import { storageWithTtl, ttlCacheService } from "@nfid/client-db"
@@ -680,7 +680,7 @@ export abstract class Erc20Service {
         name: token.name || "",
         symbol: token.symbol || "",
         decimals: token.decimals || 18,
-        logoURI: token.logoURI,
+        logoURI: resolveIpfsUrl(token.logoURI),
         chainId: token.chainId,
         state: State.Inactive,
       }))

@@ -6,13 +6,12 @@ import {
   TokenProperties,
 } from "src/integration/nft/impl/nft-types"
 
-import { NftError } from "./impl/nft-abstract"
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
 
 export interface NFT {
   init(): Promise<NFT>
   isInited(): boolean
-  setError(e: NftError): void
+  setError(e: unknown): void
   getError(): string | undefined
   getMillis(): number
   getMarketPlace(): MarketPlace

@@ -15,7 +15,6 @@ import {
   NFTTransactions,
   TokenProperties,
 } from "src/integration/nft/impl/nft-types"
-import { NftError } from "src/integration/nft/impl/nft-abstract"
 import { NFT, NFTDetails } from "src/integration/nft/nft"
 import { ETH_DECIMALS, TRIM_ZEROS } from "@nfid/integration/token/constants"
 import { resolveIpfsUrl } from "frontend/integration/ethereum/utils"
@@ -64,8 +63,8 @@ export class EvmNftImpl implements NFT {
     return this.inited
   }
 
-  setError(e: NftError): void {
-    this.error = e.props.Message
+  setError(e: unknown): void {
+    this.error = e instanceof Error ? e.message : undefined
   }
 
   getError(): string | undefined {

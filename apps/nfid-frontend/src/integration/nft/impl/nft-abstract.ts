@@ -25,10 +25,14 @@ const idlFactory = ({ IDL }: any) =>
 // On error — entry is removed so the next call can retry.
 const canisterStatusCache = new Map<string, Promise<void>>()
 
-export interface NftError {
-  props: {
-    Message: string
-  }
+function extractRejectMessage(e: unknown): string | undefined {
+  if (typeof e !== "object" || e === null) return undefined
+  const cause = (e as Record<string, unknown>)["cause"]
+  if (typeof cause !== "object" || cause === null) return undefined
+  const code = (cause as Record<string, unknown>)["code"]
+  if (typeof code !== "object" || code === null) return undefined
+  const rejectMessage = (code as Record<string, unknown>)["rejectMessage"]
+  return typeof rejectMessage === "string" ? rejectMessage : undefined
 }
 
 export abstract class NftImpl implements NFT {
@@ -68,15 +72,20 @@ export abstract class NftImpl implements NFT {
       ])
       this.assetPreview = assetPreview
     } catch (e) {
-      this.setError(e as NftError)
+      this.setError(e)
     } finally {
       this.inited = true
       return this
     }
   }
 
-  setError(e: NftError): void {
-    this.error = e.props.Message
+  setError(e: unknown): void {
+    const msg = extractRejectMessage(e)
+    if (msg) {
+      this.error = msg
+    } else if (e instanceof Error) {
+      this.error = e.message
+    }
   }
 
   getError(): string | undefined {
@@ -213,24 +222,15 @@ export abstract class NftImpl implements NFT {
 
       await canister.nonExistingMethod()
     } catch (e) {
-      const error = e as Error
-
-      if (typeof error === "object" && error !== null && "props" in error) {
-        const props = error.props
-        if (
-          typeof props === "object" &&
-          props !== null &&
-          "Message" in props &&
-          typeof props.Message === "string" &&
-          props.Message.includes(
-            "Canister has no query method 'nonExistingMethod'",
-          )
-        ) {
-          return
-        }
-
-        throw e
+      const rejectMessage = extractRejectMessage(e)
+      if (
+        rejectMessage?.includes(
+          "Canister has no query method 'nonExistingMethod'",
+        )
+      ) {
+        return
       }
+      throw e
     }
   }
 }

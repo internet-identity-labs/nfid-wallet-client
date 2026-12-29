@@ -264,7 +264,10 @@ const getPreviousMemberName = (
     .filter((t) => {
       if (t.id >= currentTxId) return false
       if (t.transactionType === TransactionType.MemberUpdateName)
-        return (t as MemberUpdateNameTransaction).memberId === memberId
+        return (
+          t.state === TransactionState.Executed &&
+          (t as MemberUpdateNameTransaction).memberId === memberId
+        )
       if (t.transactionType === TransactionType.MemberCreateV2 && principalText)
         return (
           (t as MemberCreateTransactionV2).account.owner.toText() ===

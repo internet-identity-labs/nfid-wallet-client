@@ -29,7 +29,7 @@ export const Vaults: FC<VaultsProps> = ({
       if (!price) return
 
       setHasInsufficientBalance(
-        (icpToken.getTokenBalance() || BigInt(0)) < price.costE8s,
+        (icpToken.getTokenBalance() || BigInt(0)) < price.priceE8s,
       )
       setPrice({
         icpPrice: `${(Number(price.priceE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,

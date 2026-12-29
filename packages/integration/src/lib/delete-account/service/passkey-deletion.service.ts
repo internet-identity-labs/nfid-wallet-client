@@ -11,7 +11,9 @@ export const passkeyDeletionService: DeletionStepService = {
     return account.is2fa_enabled ?? false
   },
 
-  async prepare(plan: Plan): Promise<void> {
+  async prepare(): Promise<void> {},
+
+  async execute(_value: string, plan: Plan): Promise<void> {
     try {
       await reauthenticationService.reauthenticateWithPasskey(
         plan.account.access_points,
@@ -26,6 +28,4 @@ export const passkeyDeletionService: DeletionStepService = {
       )
     }
   },
-
-  async execute(): Promise<void> {},
 }

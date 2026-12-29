@@ -41,7 +41,8 @@ export const deleteAccountService: DeleteAccountService = {
 
       if (await passkeyDeletionService.isApplicable(account)) {
         steps.push(DeletionMode.PASSKEY)
-      } else if (await recoveryPhraseDeletionService.isApplicable(account)) {
+      }
+      if (await recoveryPhraseDeletionService.isApplicable(account)) {
         steps.push(DeletionMode.RECOVERY_PHRASE)
       }
 
@@ -102,8 +103,6 @@ export const deleteAccountService: DeleteAccountService = {
 
 async function finalizeDeletion(plan: Plan): Promise<Plan> {
   try {
-    await userRegistry.address_book_delete_all()
-    await walletStorageService.clearLocalWalletProfiles(plan.account)
     const { status_code } = await im.remove_account()
     if (status_code !== 200)
       throw new DeletionError(
@@ -111,6 +110,8 @@ async function finalizeDeletion(plan: Plan): Promise<Plan> {
         false,
         "Failed to remove account. Please, try again later.",
       )
+    await userRegistry.address_book_delete_all()
+    await walletStorageService.clearLocalWalletProfiles(plan.account)
     return { ...plan, steps: [], isCompleted: true }
   } catch (error) {
     if (error instanceof DeletionError) throw error

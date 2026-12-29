@@ -20,6 +20,7 @@ import { DeletionMode } from "./enum/deletion-mode.enum"
 import { IncorrectCodeError } from "./error/incorrect-code.error"
 import { IncorrectSeedPhraseError } from "./error/incorrect-seed-phrase.error"
 import type { AccessPointResponse } from "../_ic_api/identity_manager.d"
+import { reauthenticationService } from "../authentication/reauthentication.service"
 
 const TEST_EMAIL = "delete-account-spec@test.test"
 const RECOVERY_MNEMONIC =
@@ -310,6 +311,111 @@ describe("deleteAccountService", () => {
     const { status_code, error } = await im.get_account()
     expect(status_code).toBe(404)
     expect(error[0]).toBe("Unable to find Account")
+  })
+
+  it("should include both PASSKEY and RECOVERY_PHRASE steps for is2fa account with recovery phrase", async () => {
+    const recoveryIdentity = await fromMnemonicWithoutValidation(
+      RECOVERY_MNEMONIC,
+      IC_DERIVATION_PATH,
+    )
+    const recoveryPrincipal = Principal.selfAuthenticating(
+      recoveryIdentity.getPublicKey().toDer(),
+    ).toText()
+
+    jest
+      .spyOn(im, "create_account")
+      .mockResolvedValue({ status_code: 200, data: [], error: [] })
+
+    const { principal } = await createAccount("passkey-recovery-plan-v1")
+    mockUserIdData(principal)
+    const mockAccount = {
+      ...makeAccountResponse(principal, { recoveryPrincipal }),
+      is2fa_enabled: true,
+    }
+    jest.spyOn(im, "get_account").mockResolvedValue({
+      status_code: 200,
+      data: [mockAccount],
+      error: [],
+    })
+
+    const plan = await deleteAccountService.getPlan()
+
+    expect(plan.steps).toEqual([
+      DeletionMode.PASSKEY,
+      DeletionMode.RECOVERY_PHRASE,
+    ])
+  })
+
+  it("should call reauthenticateWithPasskey when executing the PASSKEY step", async () => {
+    jest
+      .spyOn(im, "create_account")
+      .mockResolvedValue({ status_code: 200, data: [], error: [] })
+
+    const { principal } = await createAccount("passkey-execute-v1")
+    mockUserIdData(principal)
+    const mockAccount = {
+      ...makeAccountResponse(principal),
+      is2fa_enabled: true,
+    }
+    jest.spyOn(im, "get_account").mockResolvedValue({
+      status_code: 200,
+      data: [mockAccount],
+      error: [],
+    })
+    jest
+      .spyOn(im, "remove_account")
+      .mockResolvedValue({ status_code: 200, data: [true], error: [] })
+    jest
+      .spyOn(userRegistry, "address_book_delete_all")
+      .mockResolvedValue({ Ok: null })
+    jest.spyOn(walletStorage, "getAllKeys").mockResolvedValue([])
+    jest.spyOn(walletStorage, "removeAll").mockResolvedValue()
+    jest.spyOn(walletStorage, "set").mockResolvedValue()
+    jest.spyOn(walletStorage, "get").mockResolvedValue(null)
+
+    const reauthSpy = jest
+      .spyOn(reauthenticationService, "reauthenticateWithPasskey")
+      .mockResolvedValue()
+
+    const plan = await deleteAccountService.getPlan()
+    expect(plan.steps[0]).toBe(DeletionMode.PASSKEY)
+
+    const result = await deleteAccountService.executeStep(plan, "confirm")
+
+    expect(reauthSpy).toHaveBeenCalledWith(mockAccount.access_points)
+    expect(result.isCompleted).toBe(true)
+  })
+
+  it("should not call address_book_delete_all when im.remove_account fails", async () => {
+    jest
+      .spyOn(im, "create_account")
+      .mockResolvedValue({ status_code: 200, data: [], error: [] })
+
+    const { principal } = await createAccount("delete-fail-contacts-v1")
+    mockUserIdData(principal)
+
+    const mockAccount = makeAccountResponse(principal)
+    jest.spyOn(im, "get_account").mockResolvedValue({
+      status_code: 200,
+      data: [mockAccount],
+      error: [],
+    })
+    jest
+      .spyOn(im, "remove_account")
+      .mockResolvedValue({
+        status_code: 500,
+        data: [],
+        error: ["Internal error"],
+      })
+
+    const deleteAllSpy = jest
+      .spyOn(userRegistry, "address_book_delete_all")
+      .mockResolvedValue({ Ok: null })
+
+    const plan = await deleteAccountService.getPlan()
+    await expect(deleteAccountService.executeStep(plan, "")).rejects.toThrow()
+
+    expect(deleteAllSpy).not.toHaveBeenCalled()
   })
 
   it("should throw IncorrectSeedPhraseError when wrong recovery phrase is submitted", async () => {

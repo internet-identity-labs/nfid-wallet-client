@@ -131,10 +131,9 @@ export const TopUpModal: FC<TopUpModalProps> = ({
           {...register("topUpAmount", {
             required: sumRules.errorMessages.required,
             validate: (value) => {
-              if (
-                vaultIcpBalance !== undefined &&
-                Number(value) > vaultIcpBalance
-              )
+              const num = Number(value)
+              if (num <= 0) return "Amount must be greater than 0"
+              if (vaultIcpBalance !== undefined && num > vaultIcpBalance)
                 return "Insufficient balance"
               return true
             },

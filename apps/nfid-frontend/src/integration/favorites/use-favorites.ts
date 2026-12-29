@@ -1,4 +1,4 @@
-import { useCallback } from "react"
+import { useCallback, useRef } from "react"
 import toaster from "packages/ui/src/atoms/toast"
 
 import { mutate, useSWR } from "@nfid/swr"
@@ -45,21 +45,27 @@ export const useFavorites = (enabled = true): UseFavorites => {
   )
   const favorites = data ?? EMPTY_FAVORITES
 
+  const latestToggle = useRef(0)
+
   const toggle = useCallback(
     async (kind: FavoriteKind, id: string) => {
       const list = kind === "token" ? favorites.tokens : favorites.contacts
       const favorite = !list.includes(id)
       const previous = favorites
+      const version = ++latestToggle.current
       await mutate(FAVORITES_KEY, toggled(favorites, kind, id, favorite), {
         revalidate: false,
       })
       try {
         const saved = await favoritesService.set(kind, id, favorite)
-        await mutate(FAVORITES_KEY, saved, { revalidate: false })
+        if (latestToggle.current === version)
+          await mutate(FAVORITES_KEY, saved, { revalidate: false })
       } catch (e) {
         console.error("Failed to update favorites", e)
-        await mutate(FAVORITES_KEY, previous, { revalidate: false })
-        toaster.error("Couldn't update favorites. Please try again.")
+        if (latestToggle.current === version) {
+          await mutate(FAVORITES_KEY, previous, { revalidate: false })
+          toaster.error("Couldn't update favorites. Please try again.")
+        }
       }
     },
     [favorites],

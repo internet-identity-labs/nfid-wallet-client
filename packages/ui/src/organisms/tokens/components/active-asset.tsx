@@ -110,6 +110,7 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
         "before:absolute before:bg-gray-50 dark:before:bg-zinc-800 before:w-[30px] before:h-full before:left-[-30px]",
         "after:opacity-0 hover:after:opacity-100 after:transition after:duration-200",
         "before:opacity-0 hover:before:opacity-100 before:transition before:duration-200",
+        "after:hidden before:hidden sm:after:block sm:before:block",
         {
           "opacity-30": isTokenProcessed || loadingToken === token,
         },
@@ -194,10 +195,11 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
               className="overflow-hidden text-right text-ellipsis whitespace-nowrap"
               style={{
                 maxWidth:
-                  window.innerWidth < 430 ||
-                  (window.innerWidth >= 768 && window.innerWidth < 1024)
-                    ? "120px"
-                    : "none",
+                  window.innerWidth < 430
+                    ? "80px"
+                    : window.innerWidth >= 768 && window.innerWidth < 1024
+                      ? "120px"
+                      : "none",
               }}
             >
               {token.getTokenBalanceFormatted() || "0"}

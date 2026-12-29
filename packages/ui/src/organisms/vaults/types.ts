@@ -171,6 +171,17 @@ export interface VaultPortfolioProps {
   vault: Vault | undefined
   updateVault: () => Promise<void>
   onSendClick: (selectedToken: SelectedToken) => void
+  onFetch?: (
+    ledgerID: string,
+    indexID: string,
+  ) => Promise<{
+    name: string
+    symbol: string
+    logo: string | undefined
+    decimals: number
+    fee: bigint
+  }>
+  onSubmitIcrc1Pair?: (ledgerID: string, indexID: string) => Promise<void>
 }
 
 export interface VaultAdvancedControlsProps {

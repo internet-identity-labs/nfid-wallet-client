@@ -21,6 +21,7 @@ export const CreateVaultModal: FC<CreateVaultModalProps> = ({
   onSubmit,
   price,
   priceLoading,
+  hasInsufficientBalance,
 }) => {
   const [isLoading, setIsLoading] = useState(false)
   const [step, setStep] = useState<CreateVaultStep>(CreateVaultStep.PREPARE)
@@ -143,6 +144,11 @@ export const CreateVaultModal: FC<CreateVaultModalProps> = ({
               {priceLoading ? "Loading price…" : price?.cyclePrice}
             </p>
           </div>
+          {hasInsufficientBalance && !priceLoading && (
+            <p className="mt-3 text-sm text-red-500 dark:text-red-400">
+              Insufficient ICP balance
+            </p>
+          )}
         </div>
       )}
 
@@ -176,7 +182,7 @@ export const CreateVaultModal: FC<CreateVaultModalProps> = ({
             isSmall
             className="w-full sm:w-[130px] h-full"
             onClick={onPay}
-            disabled={isLoading || priceLoading}
+            disabled={isLoading || priceLoading || hasInsufficientBalance}
             iconEnd={isLoading ? <Spinner /> : null}
           >
             Pay

@@ -13,19 +13,24 @@ export const Vaults: FC<VaultsProps> = ({
   isLoading,
   createVault,
   getPrice,
+  icpToken,
   links,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [price, setPrice] = useState<VaultCreationPriceFormatted | undefined>()
   const [priceLoading, setPriceLoading] = useState(false)
+  const [hasInsufficientBalance, setHasInsufficientBalance] = useState(false)
 
   useEffect(() => {
-    if (!isModalOpen) return
+    if (!isModalOpen || !icpToken) return
     const getVaultCreationPrice = async () => {
       setPriceLoading(true)
       const price = await getPrice()
       if (!price) return
 
+      setHasInsufficientBalance(
+        (icpToken.getTokenBalance() || BigInt(0)) < price.costE8s,
+      )
       setPrice({
         icpPrice: `${(Number(price.priceE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,
         cyclePrice: `${(Number(price.initialCyclesBalance) / TRILLION).toFixed(2)} T Cycles balance post-deployment`,
@@ -34,7 +39,7 @@ export const Vaults: FC<VaultsProps> = ({
     }
 
     getVaultCreationPrice()
-  }, [isModalOpen, getPrice])
+  }, [isModalOpen, getPrice, icpToken])
 
   return (
     <>
@@ -44,6 +49,7 @@ export const Vaults: FC<VaultsProps> = ({
         onSubmit={createVault}
         price={price}
         priceLoading={priceLoading}
+        hasInsufficientBalance={hasInsufficientBalance}
       />
       <div className="my-[30px] font-inter">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-[30px]">

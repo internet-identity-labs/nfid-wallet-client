@@ -12,6 +12,7 @@ export interface VaultsProps {
   isLoading: boolean
   createVault: (name: string) => Promise<void>
   getPrice: () => Promise<VaultCreationPrice | undefined>
+  icpToken: FT | undefined
   links: {
     vaults: string
   }
@@ -23,6 +24,7 @@ export type CreateVaultModalProps = {
   onSubmit: (name: string) => Promise<void>
   price: VaultCreationPriceFormatted | undefined
   priceLoading: boolean
+  hasInsufficientBalance: boolean
 }
 
 export interface VaultDetailsProps {

@@ -185,7 +185,7 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
       )}
       <td
         id={`token_${token.getTokenName().replace(/\s/g, "")}_${token.getChainId()}_balance`}
-        className="pr-[10px] text-right md:text-left pr-[10px] flex-grow min-w-0 sm:w-auto min-w-[120px]"
+        className="pr-[10px] text-right md:text-left pr-[10px] flex-grow min-w-0 sm:w-auto min-w-[120px] text-xs sm:text-sm"
       >
         {balance === undefined ? (
           <Skeleton className={clsx("max-w-full h-[10px] w-[100px]")} />

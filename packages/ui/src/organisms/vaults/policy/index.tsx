@@ -111,10 +111,10 @@ export const VaultPolicy: FC<VaultPolicyProps> = memo(
                     )}
                   >
                     <div className="absolute right-[100%] top-0 h-1/2 w-[20px] sm:w-[55px] border-l border-b border-gray-200 rounded-bl-[8px]"></div>
-                    <div className="ml-2 text-black dark:text-white">
+                    <div className="text-black sm:ml-2 dark:text-white">
                       <IconWallet />
                     </div>
-                    <div className="ml-3 w-[60%]">
+                    <div className="ml-2 sm:ml-3 w-[50%] sm:w-[60%]">
                       <p className="text-sm leading-6">{member.name}</p>
                       {addedDate && (
                         <p className="leading-4 text-xs text-secondary tracking-[0.16px] mt-0.5">
@@ -122,7 +122,7 @@ export const VaultPolicy: FC<VaultPolicyProps> = memo(
                         </p>
                       )}
                     </div>
-                    <div className="ml-2.5">
+                    <div className="ml-2.5 w-[50%] sm:w-auto">
                       <CopyAddress
                         className="text-sm dark:text-white"
                         address={member.account?.owner.toText() || ""}

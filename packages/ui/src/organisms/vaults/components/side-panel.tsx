@@ -481,6 +481,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                       isApproving ||
                       isRejecting ||
                       tx.state === TransactionState.Blocked ||
+                      !members?.some((m) => m.userId === currentUserId) ||
                       tx.approves.some((a) => a.signer === currentUserId)
                     }
                     onClick={onReject}
@@ -498,6 +499,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                       isApproving ||
                       isRejecting ||
                       tx.state === TransactionState.Blocked ||
+                      !members?.some((m) => m.userId === currentUserId) ||
                       tx.approves.some((a) => a.signer === currentUserId)
                     }
                     onClick={onApprove}

@@ -97,6 +97,12 @@ export const CreateVaultModal: FC<CreateVaultModalProps> = ({
                 value: 3,
                 message: "Name must be at least 3 characters",
               },
+              maxLength: {
+                value: 50,
+                message: "Name must be 50 characters or fewer",
+              },
+              validate: (value) =>
+                value.trim().length > 0 || "Name cannot consist of spaces only",
             })}
             errorText={errors.vaultName?.message}
           />

@@ -27,8 +27,8 @@ export const Vaults: FC<VaultsProps> = ({
       if (!price) return
 
       setPrice({
-        icpPrice: `${(Number(price.costE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,
-        cyclePrice: `${(Number(price.totalCycles) / TRILLION).toFixed(2)} T Cycles balance post-deployment`,
+        icpPrice: `${(Number(price.priceE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,
+        cyclePrice: `${(Number(price.initialCyclesBalance) / TRILLION).toFixed(2)} T Cycles balance post-deployment`,
       })
       setPriceLoading(false)
     }

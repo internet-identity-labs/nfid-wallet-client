@@ -240,13 +240,13 @@ export const getBatchSidePanelContent = (
     return (
       <div
         key={tx.id.toString()}
-        className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-[30px] py-[20px] mb-4"
+        className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-4 sm:px-[30px] py-[20px] mb-4"
       >
         <p className="text-[18px] font-semibold dark:text-white mb-2">
           {markup?.title}
         </p>
 
-        <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+        <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
           <p className="text-gray-400 dark:text-zinc-500">Transaction number</p>
           <p className="dark:text-white">{tx.id.toString()}</p>
         </div>
@@ -346,14 +346,14 @@ export const getSidePanelMarkupByType = (
         title: "Add vault details",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Cybersafe name</p>
               <p className="dark:text-white">
                 {(tx as VaultUpdateNamingTransaction).name}
               </p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">
                 Approval threshold
               </p>
@@ -378,12 +378,12 @@ export const getSidePanelMarkupByType = (
         title: "Wallet create",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Wallet name</p>
               <p className="dark:text-white">{walletTx.name}</p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Wallet address</p>
               <span onClick={(e) => e.stopPropagation()}>
                 <CopyAddress
@@ -403,7 +403,7 @@ export const getSidePanelMarkupByType = (
         title: "Withdraw",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">From</p>
               <CopyAddress
                 className="dark:text-white"
@@ -412,8 +412,8 @@ export const getSidePanelMarkupByType = (
                 trailingChars={4}
               />
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">To</p>
               <CopyAddress
                 className="dark:text-white"
@@ -422,8 +422,8 @@ export const getSidePanelMarkupByType = (
                 trailingChars={4}
               />
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token</p>
               <div>
                 {(() => {
@@ -458,7 +458,7 @@ export const getSidePanelMarkupByType = (
         title: "Withdraw",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">From</p>
               <CopyAddress
                 className="dark:text-white"
@@ -467,8 +467,8 @@ export const getSidePanelMarkupByType = (
                 trailingChars={4}
               />
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">To</p>
               <CopyAddress
                 className="dark:text-white"
@@ -481,8 +481,8 @@ export const getSidePanelMarkupByType = (
                 trailingChars={4}
               />
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token</p>
               <div>
                 {(() => {
@@ -519,7 +519,7 @@ export const getSidePanelMarkupByType = (
         title: "Top-up",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">From</p>
               <CopyAddress
                 className="dark:text-white"
@@ -528,8 +528,8 @@ export const getSidePanelMarkupByType = (
                 trailingChars={4}
               />
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token</p>
               <div>
                 {(() => {
@@ -556,8 +556,8 @@ export const getSidePanelMarkupByType = (
                 })()}
               </div>
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">T Cycles</p>
               <p className="dark:text-white">
                 {xdrPermyriadPerIcp
@@ -578,24 +578,24 @@ export const getSidePanelMarkupByType = (
         title: "Add approver",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[54px]">
-              <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-start min-h-[54px]">
+              <p className="pt-4 text-gray-400 dark:text-zinc-500">
                 Approver name
               </p>
-              <p className="dark:text-white leading-[54px]">
+              <p className="pt-4 dark:text-white">
                 {(tx as MemberCreateTransactionV2).name}
               </p>
             </div>
-            <div className="w-full h-[1px] w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="w-full h-[1px] w-full bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Wallet address</p>
               <CopyAddress
                 className="dark:text-white"
                 address={(
                   tx as MemberCreateTransactionV2
                 ).account.owner.toText()}
-                leadingChars={29}
-                trailingChars={5}
+                leadingChars={8}
+                trailingChars={6}
               />
             </div>
           </>
@@ -623,19 +623,19 @@ export const getSidePanelMarkupByType = (
         title: "Edit approver",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[124px]">
-              <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-start min-h-[124px]">
+              <p className="pt-4 text-gray-400 dark:text-zinc-500">
                 Approver name
               </p>
               <div className="dark:text-white">
                 {(previousName ?? existingMember?.name) ? (
-                  <p className="text-gray-500 dark:text-zinc-500 leading-[54px]">
+                  <p className="pt-4 text-gray-500 dark:text-zinc-500">
                     {previousName ?? existingMember?.name}
                   </p>
                 ) : (
                   <span onClick={(e) => e.stopPropagation()}>
                     <CopyAddress
-                      className="text-gray-500 dark:text-zinc-500 leading-[54px]"
+                      className="pt-4 text-gray-500 dark:text-zinc-500"
                       address={updateTx.memberId}
                       leadingChars={29}
                       trailingChars={5}
@@ -647,18 +647,18 @@ export const getSidePanelMarkupByType = (
                     "block rotate-[-90deg] w-4 h-4 min-w-4 min-h-4 text-emerald-500",
                   )}
                 />
-                <p className="leading-[54px]">{updateTx.name}</p>
+                <p className="pt-4">{updateTx.name}</p>
               </div>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Wallet address</p>
               <span onClick={(e) => e.stopPropagation()}>
                 <CopyAddress
                   className="dark:text-white"
                   address={principalText || ""}
-                  leadingChars={29}
-                  trailingChars={5}
+                  leadingChars={8}
+                  trailingChars={6}
                 />
               </span>
             </div>
@@ -689,12 +689,12 @@ export const getSidePanelMarkupByType = (
           <>
             {displayName ? (
               <>
-                <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                   <p className="text-gray-400 dark:text-zinc-500">Name</p>
                   <p className="dark:text-white">{displayName}</p>
                 </div>
                 <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                   <p className="text-gray-400 dark:text-zinc-500">Wallet</p>
                   <span onClick={(e) => e.stopPropagation()}>
                     <CopyAddress
@@ -707,7 +707,7 @@ export const getSidePanelMarkupByType = (
                 </div>
               </>
             ) : (
-              <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+              <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                 <p className="text-gray-400 dark:text-zinc-500">Approver ID</p>
                 <span onClick={(e) => e.stopPropagation()}>
                   <CopyAddress
@@ -727,12 +727,12 @@ export const getSidePanelMarkupByType = (
       return {
         title: "Update approval threshold",
         info: (
-          <div className="grid grid-cols-[160px_1fr] text-sm h-[124px] items-start">
-            <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+          <div className="grid grid-cols-[160px_1fr] text-sm min-h-[124px] items-start">
+            <p className="pt-4 text-gray-400 dark:text-zinc-500">
               Approval threshold
             </p>
             <div className="dark:text-white">
-              <p className="text-gray-500 dark:text-zinc-500 leading-[54px]">
+              <p className="py-4 text-gray-500 dark:text-zinc-500">
                 {tx.threshold ??
                   getPreviousExecutedQuorum(tx, allTransactions) ??
                   currentQuorum}{" "}
@@ -746,7 +746,7 @@ export const getSidePanelMarkupByType = (
                     "!text-gray-400 dark:!text-zinc-400",
                 )}
               />
-              <p className="leading-[54px]">
+              <p className="pt-4">
                 {(tx as QuorumUpdateTransaction).quorum} of {membersCount}{" "}
                 approvals are required
               </p>
@@ -765,7 +765,7 @@ export const getSidePanelMarkupByType = (
         title: "Import asset",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">
                 Ledger canister ID
               </p>
@@ -777,7 +777,7 @@ export const getSidePanelMarkupByType = (
               />
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px] dark:text-white">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px] dark:text-white">
               <p className="text-gray-400 dark:text-zinc-500">
                 Index canister ID
               </p>
@@ -793,7 +793,7 @@ export const getSidePanelMarkupByType = (
               )}
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token icon</p>
               {icrc1Token?.getTokenLogo() ? (
                 <img
@@ -806,17 +806,17 @@ export const getSidePanelMarkupByType = (
               )}
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token symbol</p>
               <p className="dark:text-white">{icrc1Token?.getTokenSymbol()}</p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token name</p>
               <p className="dark:text-white">{icrc1Token?.getTokenName()}</p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Network</p>
               <p className="dark:text-white">Internet Computer</p>
             </div>
@@ -835,7 +835,7 @@ export const getSidePanelMarkupByType = (
         title: "Remove asset",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">
                 Ledger canister ID
               </p>
@@ -847,7 +847,7 @@ export const getSidePanelMarkupByType = (
               />
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px] dark:text-white">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px] dark:text-white">
               <p className="text-gray-400 dark:text-zinc-500">
                 Index canister ID
               </p>
@@ -863,7 +863,7 @@ export const getSidePanelMarkupByType = (
               )}
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token icon</p>
               {icrc1Token?.getTokenLogo() ? (
                 <img
@@ -876,21 +876,21 @@ export const getSidePanelMarkupByType = (
               )}
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token symbol</p>
               <p className="dark:text-white">
                 {icrc1Token?.getTokenSymbol() ?? ""}
               </p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Token name</p>
               <p className="dark:text-white">
                 {icrc1Token?.getTokenName() ?? ""}
               </p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Network</p>
               <p className="dark:text-white">Internet Computer</p>
             </div>
@@ -948,7 +948,7 @@ export const getSidePanelMarkupByType = (
       return {
         title: "Clear queue",
         info: (
-          <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[64px]">
+          <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[64px]">
             <p className="text-gray-400 dark:text-zinc-500">Description</p>
             <p className="dark:text-white">
               Every active transaction before #{tx.id} will be canceled.
@@ -962,14 +962,14 @@ export const getSidePanelMarkupByType = (
         title: "Add approver",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[54px]">
-              <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-start min-h-[54px]">
+              <p className="pt-4 text-gray-400 dark:text-zinc-500">
                 Approver name
               </p>
-              <p className="dark:text-white leading-[54px]">{memberTx.name}</p>
+              <p className="pt-4 dark:text-white">{memberTx.name}</p>
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">Member ID</p>
               <CopyAddress
                 className="dark:text-white"
@@ -987,13 +987,13 @@ export const getSidePanelMarkupByType = (
       return {
         title: "Extend member account",
         info: (
-          <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+          <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
             <p className="text-gray-400 dark:text-zinc-500">Wallet address</p>
             <CopyAddress
               className="dark:text-white"
               address={extendTx.account.owner.toText()}
-              leadingChars={29}
-              trailingChars={5}
+              leadingChars={8}
+              trailingChars={6}
             />
           </div>
         ),
@@ -1004,12 +1004,10 @@ export const getSidePanelMarkupByType = (
       return {
         title: "Version upgrade",
         info: (
-          <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[124px]">
-            <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
-              Version
-            </p>
+          <div className="grid grid-cols-[160px_1fr] text-sm items-start min-h-[124px]">
+            <p className="pt-4 text-gray-400 dark:text-zinc-500">Version</p>
             <div className="dark:text-white">
-              <p className="text-gray-500 dark:text-zinc-500 leading-[54px]">
+              <p className="pt-4 text-gray-500 dark:text-zinc-500">
                 {versionTx.initial_version}
               </p>
               <IconCmpArrow
@@ -1017,7 +1015,7 @@ export const getSidePanelMarkupByType = (
                   "block rotate-[-90deg] w-4 h-4 min-w-4 min-h-4 text-emerald-500",
                 )}
               />
-              <p className="leading-[54px]">{versionTx.version}</p>
+              <p className="pt-4">{versionTx.version}</p>
             </div>
           </div>
         ),
@@ -1028,7 +1026,7 @@ export const getSidePanelMarkupByType = (
         title: "Withdraw",
         info: (
           <>
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">From</p>
               <CopyAddress
                 className="dark:text-white"
@@ -1038,7 +1036,7 @@ export const getSidePanelMarkupByType = (
               />
             </div>
             <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
               <p className="text-gray-400 dark:text-zinc-500">To</p>
               <CopyAddress
                 className="dark:text-white"
@@ -1556,8 +1554,8 @@ export const getDepositSidePanelContent = (
     : null
 
   return (
-    <div className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-[30px] py-[20px]">
-      <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+    <div className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-4 sm:px-[30px] py-[20px]">
+      <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
         <p className="text-gray-400 dark:text-zinc-500">From</p>
         <span onClick={(e) => e.stopPropagation()}>
           <CopyAddress
@@ -1569,7 +1567,7 @@ export const getDepositSidePanelContent = (
         </span>
       </div>
       <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-      <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+      <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
         <p className="text-gray-400 dark:text-zinc-500">To</p>
         <span onClick={(e) => e.stopPropagation()}>
           <CopyAddress
@@ -1581,7 +1579,7 @@ export const getDepositSidePanelContent = (
         </span>
       </div>
       <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-      <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+      <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
         <p className="text-gray-400 dark:text-zinc-500">Token</p>
         <div>
           {amount && (

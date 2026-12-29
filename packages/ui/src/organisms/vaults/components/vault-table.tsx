@@ -138,14 +138,14 @@ const DepositRow = ({
       className={clsx(
         "grid gap-2.5 items-center dark:text-white sm:px-[30px]",
         "hover:bg-gray-50 dark:hover:bg-zinc-700 transition-bg duration-200 cursor-pointer",
-        "grid-cols-[50fr_25fr_25fr] lg:grid-cols-[23.34fr_11.11fr_41.35fr_14.20fr_10fr]",
+        "grid-cols-[75fr_25fr_0fr] md:grid-cols-[50fr_25fr_25fr] lg:grid-cols-[23.34fr_11.11fr_41.35fr_14.20fr_10fr]",
       )}
       onClick={onClick}
     >
       <div className="flex items-center gap-3 min-h-[64px]">
         <div
           className={clsx(
-            "rounded-[12px] w-10 h-10 flex items-center justify-center",
+            "rounded-[12px] w-10 min-w-10 h-10 flex items-center justify-center",
             markup.bg,
           )}
         >

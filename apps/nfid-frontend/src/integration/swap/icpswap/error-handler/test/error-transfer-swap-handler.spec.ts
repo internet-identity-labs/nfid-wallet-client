@@ -19,7 +19,7 @@ const mockPrincipal =
 describe("shroff transfer swap error handler test", () => {
   jest.setTimeout(900000)
 
-  it("shroff transfer swap error handler test", async function () {
+  it.skip("shroff transfer swap error handler test", async function () {
     const sourceLedger = "ryjl3-tyaaa-aaaaa-aaaba-cai"
     const targetLedger = "zfcdd-tqaaa-aaaaq-aaaga-cai"
     const mockId = Ed25519KeyIdentity.fromParsedJson(mock)

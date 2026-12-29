@@ -35,13 +35,14 @@ export function useSupplyPositions(
   )
 
   const { data: earnPositions, isLoading } = useSWRWithTimestamp(
-    address && supportedTokens?.length
+    address && supportedTokens !== undefined
       ? viewOnlyModeAddress
         ? ["earnPositions", address]
         : "earnPositions"
       : null,
     () => {
       if (!address || !supportedTokens) return
+      if (!supportedTokens.length) return []
       return aaveService.getUserPositions(
         supportedTokens,
         AAVE_SUPPORTED_CHAINS,

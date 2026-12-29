@@ -41,7 +41,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
     reset,
   } = useForm<UpdatePolicyFormValues>({
     mode: "all",
@@ -321,6 +321,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
             ((type === PolicyUpdateType.ADD_APPROVER ||
               type === PolicyUpdateType.EDIT_APPROVER) &&
               !isValid) ||
+            (type === PolicyUpdateType.EDIT_APPROVER && !isDirty) ||
             (approversCurrentQuantity === approversQuantity &&
               type === PolicyUpdateType.THRESHOLD)
           }

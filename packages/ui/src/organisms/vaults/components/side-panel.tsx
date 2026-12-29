@@ -275,6 +275,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     tokens,
                     members,
                     xdrPermyriadPerIcp,
+                    quorum,
                   )}
                 </div>
               ) : (
@@ -299,6 +300,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                             members,
                             xdrPermyriadPerIcp,
                             allTransactions,
+                            quorum,
                           )?.info
                         }
                       </>

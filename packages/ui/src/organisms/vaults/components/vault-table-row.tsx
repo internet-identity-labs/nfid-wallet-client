@@ -126,6 +126,7 @@ export const VaultTableRow = ({
               members,
               xdrPermyriadPerIcp,
               allTransactions,
+              quorum,
             )?.info}
       </div>
       <div className="text-sm lg:pl-5">

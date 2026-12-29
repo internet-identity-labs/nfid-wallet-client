@@ -224,6 +224,7 @@ export const getBatchSidePanelContent = (
   tokens?: FT[],
   members?: VaultMember[],
   xdrPermyriadPerIcp?: bigint,
+  currentQuorum?: number,
 ) => {
   const sorted = [...txGroup].sort((a, b) => Number(a.id - b.id))
   return sorted.map((tx) => {
@@ -233,6 +234,8 @@ export const getBatchSidePanelContent = (
       tokens,
       members,
       xdrPermyriadPerIcp,
+      undefined,
+      currentQuorum,
     )
     return (
       <div
@@ -311,6 +314,22 @@ const getPreviousMemberName = (
     : (prev as MemberCreateTransactionV2).name
 }
 
+const getPreviousExecutedQuorum = (
+  tx: Transaction,
+  allTransactions?: Transaction[],
+): number | undefined => {
+  if (!allTransactions) return undefined
+  const previous = allTransactions
+    .filter(
+      (t) =>
+        t.transactionType === TransactionType.QuorumUpdate &&
+        t.state === TransactionState.Executed &&
+        t.id < tx.id,
+    )
+    .sort((a, b) => Number(b.id - a.id))[0]
+  return previous ? (previous as QuorumUpdateTransaction).quorum : undefined
+}
+
 export const getSidePanelMarkupByType = (
   tx: Transaction,
   vaultId?: string,
@@ -318,6 +337,7 @@ export const getSidePanelMarkupByType = (
   members?: VaultMember[],
   xdrPermyriadPerIcp?: bigint,
   allTransactions?: Transaction[],
+  currentQuorum?: number,
 ) => {
   const membersCount = members?.length
   switch (tx.transactionType) {
@@ -713,7 +733,10 @@ export const getSidePanelMarkupByType = (
             </p>
             <div className="dark:text-white">
               <p className="text-gray-500 dark:text-zinc-500 leading-[54px]">
-                {tx.threshold} of {membersCount} approvals are required
+                {tx.threshold ??
+                  getPreviousExecutedQuorum(tx, allTransactions) ??
+                  currentQuorum}{" "}
+                of {membersCount} approvals are required
               </p>
               <IconCmpArrow
                 className={clsx(
@@ -1040,6 +1063,7 @@ export const getTxMarkupByType = (
   members?: VaultMember[],
   xdrPermyriadPerIcp?: bigint,
   allTransactions?: Transaction[],
+  currentQuorum?: number,
 ) => {
   const membersCount = members?.length
   switch (tx.transactionType) {
@@ -1280,7 +1304,10 @@ export const getTxMarkupByType = (
         info: (
           <div className="flex items-center gap-2">
             <span>
-              {tx.threshold} of {membersCount}
+              {tx.threshold ??
+                getPreviousExecutedQuorum(tx, allTransactions) ??
+                currentQuorum}{" "}
+              of {membersCount}
             </span>
             <IconCmpArrow className="rotate-[180deg]" />
             <span>

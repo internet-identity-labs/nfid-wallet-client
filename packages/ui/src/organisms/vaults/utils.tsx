@@ -8,7 +8,9 @@ import {
   ControllersUpdateTransaction,
   ICRC1CanistersAddTransaction,
   ICRC1CanistersRemoveTransaction,
+  MemberCreateTransaction,
   MemberCreateTransactionV2,
+  MemberExtendICRC1AccountTransaction,
   MemberRemoveTransaction,
   MemberUpdateNameTransaction,
   QuorumUpdateTransaction,
@@ -18,7 +20,9 @@ import {
   TransactionType,
   TransferICRC1QuorumTransaction,
   TransferQuorumTransaction,
+  TransferTransaction,
   VaultUpdateNamingTransaction,
+  VersionUpgradeTransaction,
   WalletCreateTransaction,
 } from "@nfid/vaults"
 import { HexagonIcon } from "../../atoms/icons/hexagon"
@@ -929,6 +933,100 @@ export const getSidePanelMarkupByType = (
           </div>
         ),
       }
+    case TransactionType.MemberCreate: {
+      const memberTx = tx as MemberCreateTransaction
+      return {
+        title: "Add approver",
+        info: (
+          <>
+            <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[54px]">
+              <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+                Approver name
+              </p>
+              <p className="dark:text-white leading-[54px]">{memberTx.name}</p>
+            </div>
+            <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+              <p className="text-gray-400 dark:text-zinc-500">Member ID</p>
+              <CopyAddress
+                className="dark:text-white"
+                address={memberTx.memberId}
+                leadingChars={29}
+                trailingChars={5}
+              />
+            </div>
+          </>
+        ),
+      }
+    }
+    case TransactionType.MemberExtendICRC1Account: {
+      const extendTx = tx as MemberExtendICRC1AccountTransaction
+      return {
+        title: "Extend member account",
+        info: (
+          <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+            <p className="text-gray-400 dark:text-zinc-500">Wallet address</p>
+            <CopyAddress
+              className="dark:text-white"
+              address={extendTx.account.owner.toText()}
+              leadingChars={29}
+              trailingChars={5}
+            />
+          </div>
+        ),
+      }
+    }
+    case TransactionType.VersionUpgrade: {
+      const versionTx = tx as VersionUpgradeTransaction
+      return {
+        title: "Version upgrade",
+        info: (
+          <div className="grid grid-cols-[160px_1fr] text-sm items-start h-[124px]">
+            <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+              Version
+            </p>
+            <div className="dark:text-white">
+              <p className="text-gray-500 dark:text-zinc-500 leading-[54px]">
+                {versionTx.initial_version}
+              </p>
+              <IconCmpArrow
+                className={clsx(
+                  "block rotate-[-90deg] w-4 h-4 min-w-4 min-h-4 text-emerald-500",
+                )}
+              />
+              <p className="leading-[54px]">{versionTx.version}</p>
+            </div>
+          </div>
+        ),
+      }
+    }
+    case TransactionType.Transfer:
+      return {
+        title: "Withdraw",
+        info: (
+          <>
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+              <p className="text-gray-400 dark:text-zinc-500">From</p>
+              <CopyAddress
+                className="dark:text-white"
+                address={vaultId || ""}
+                leadingChars={6}
+                trailingChars={4}
+              />
+            </div>
+            <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
+            <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+              <p className="text-gray-400 dark:text-zinc-500">To</p>
+              <CopyAddress
+                className="dark:text-white"
+                address={(tx as TransferTransaction).address || ""}
+                leadingChars={6}
+                trailingChars={4}
+              />
+            </div>
+          </>
+        ),
+      }
 
     default:
       return null
@@ -1272,6 +1370,100 @@ export const getTxMarkupByType = (
         ),
         bg: "bg-indigo-50 dark:bg-indigo-900",
         info: `Every active transaction before #${tx.id} will be canceled.`,
+      }
+    case TransactionType.MemberCreate:
+      return {
+        title: "Add approver",
+        icon: (
+          <HexagonIcon
+            className={clsx(
+              "text-indigo-600 dark:text-indigo-400",
+              tx.state !== TransactionState.Pending &&
+                tx.state !== TransactionState.Blocked &&
+                "!text-gray-400 dark:!text-zinc-400",
+            )}
+          />
+        ),
+        bg: "bg-indigo-50 dark:bg-indigo-900",
+        info: `${(tx as MemberCreateTransaction).name}`,
+      }
+    case TransactionType.MemberExtendICRC1Account:
+      return {
+        title: "Extend member account",
+        icon: (
+          <HexagonIcon
+            className={clsx(
+              "text-indigo-600 dark:text-indigo-400",
+              tx.state !== TransactionState.Pending &&
+                tx.state !== TransactionState.Blocked &&
+                "!text-gray-400 dark:!text-zinc-400",
+            )}
+          />
+        ),
+        bg: "bg-indigo-50 dark:bg-indigo-900",
+        info: (
+          tx as MemberExtendICRC1AccountTransaction
+        ).account.owner.toText(),
+      }
+    case TransactionType.VersionUpgrade: {
+      const versionTx = tx as VersionUpgradeTransaction
+      return {
+        title: "Version upgrade",
+        icon: (
+          <HexagonIcon
+            className={clsx(
+              "text-indigo-600 dark:text-indigo-400",
+              tx.state !== TransactionState.Pending &&
+                tx.state !== TransactionState.Blocked &&
+                "!text-gray-400 dark:!text-zinc-400",
+            )}
+          />
+        ),
+        bg: "bg-indigo-50 dark:bg-indigo-900",
+        info: (
+          <div className="flex items-center gap-2">
+            <span>{versionTx.initial_version}</span>
+            <IconCmpArrow className="rotate-[180deg]" />
+            <span>{versionTx.version}</span>
+          </div>
+        ),
+      }
+    }
+    case TransactionType.Transfer:
+      return {
+        title: "Withdraw",
+        icon: (
+          <IconCmpArrow
+            className={clsx(
+              "rotate-[135deg] text-cyan-500",
+              tx.state !== TransactionState.Pending &&
+                tx.state !== TransactionState.Blocked &&
+                "!text-gray-400 dark:!text-zinc-400",
+            )}
+          />
+        ),
+        bg: "bg-cyan-50 dark:bg-cyan-900",
+        info: (
+          <div className="relative flex justify-between w-full">
+            <span onClick={(e) => e.stopPropagation()}>
+              <CopyAddress
+                className="text-sm dark:text-white basis-[35%]"
+                address={vaultId || ""}
+                leadingChars={6}
+                trailingChars={4}
+              />
+            </span>
+            <IconCmpArrow className="rotate-[180deg] w-6 h-6 absolute left-0 top-0 bottom-0 right-0 m-auto" />
+            <span onClick={(e) => e.stopPropagation()}>
+              <CopyAddress
+                className="text-sm dark:text-white basis-[35%]"
+                address={(tx as TransferTransaction).address || ""}
+                leadingChars={6}
+                trailingChars={4}
+              />
+            </span>
+          </div>
+        ),
       }
     default:
       return null

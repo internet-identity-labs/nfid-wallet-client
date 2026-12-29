@@ -25,6 +25,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
   type,
   setType,
   validateAddress,
+  existingMembers,
   addMember,
   updateMember,
   removeMember,
@@ -166,7 +167,18 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
             placeholder="Enter approver address"
             {...register("approverAddress", {
               required: "Approver address cannot be empty",
-              validate: (value) => validateAddress(value)(value),
+              validate: (value) => {
+                const formatError = validateAddress(value)(value)
+                if (formatError !== true) return formatError
+                const { owner } = decodeIcrcAccount(value)
+                if (
+                  existingMembers.some(
+                    (m) => m.account?.owner.toText() === owner.toText(),
+                  )
+                )
+                  return "This address is already an approver"
+                return true
+              },
             })}
             errorText={errors.approverAddress?.message}
           />

@@ -114,6 +114,7 @@ export type UpdatePolicyModalProps = {
   type: PolicyUpdateType | null
   setType: (v: PolicyUpdateType | null) => void
   validateAddress: (address?: string) => (address: string) => boolean | string
+  existingMembers: VaultMember[]
   addMember: (
     owner: Principal,
     name: string,

@@ -50,6 +50,7 @@ export const VaultPolicy: FC<VaultPolicyProps> = memo(
           type={modalType}
           setType={setModaltype}
           validateAddress={validateAddress}
+          existingMembers={state.members}
           addMember={addMember}
           updateQuorum={updateQuorum}
           updateMember={updateMember}

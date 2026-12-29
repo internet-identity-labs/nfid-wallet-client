@@ -58,6 +58,31 @@ export const memberCreatedToDate = (timestamp: bigint): string => {
   )
 }
 
+export const getMemberCreationDate = (
+  member: VaultMember,
+  transactions: Transaction[],
+): bigint | undefined => {
+  const createTx = transactions.find((t) => {
+    if (
+      t.transactionType !== TransactionType.MemberCreateV2 ||
+      t.state !== TransactionState.Executed
+    )
+      return false
+    const tx = t as MemberCreateTransactionV2
+    try {
+      const subAccountHex = tx.account.subaccount
+        ? Buffer.from(tx.account.subaccount as Uint8Array)
+            .toString("hex")
+            .padStart(64, "0")
+        : DEFAULT_SUBACCOUNT_HEX
+      return getAddress(tx.account.owner, subAccountHex) === member.userId
+    } catch {
+      return false
+    }
+  })
+  return createTx?.modifiedDate
+}
+
 export const renderPolicyUpdateTitle = (type: PolicyUpdateType | null) => {
   switch (type) {
     case PolicyUpdateType.THRESHOLD:

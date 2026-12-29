@@ -49,7 +49,8 @@ export const Vaults: FC<VaultsProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-[30px]">
           {isLoading || !vaults ? (
             <VaultsSkeleton />
-          ) : vaults.length > 0 ? (
+          ) : (
+            vaults.length > 0 &&
             vaults.map((vault, index) => (
               <Link
                 to={`${links.vaults}/${vault.canisterId}`}
@@ -74,8 +75,6 @@ export const Vaults: FC<VaultsProps> = ({
                 </p>
               </Link>
             ))
-          ) : (
-            "empty"
           )}
           <div
             className={clsx(

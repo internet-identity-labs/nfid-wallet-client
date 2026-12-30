@@ -126,21 +126,23 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
       />
       <div
         className={clsx(
-          "w-[90vw] md:w-[600px] h-screen fixed top-0 right-0 transition-all duration-500",
-          "bg-white dark:bg-darkGray shadow-[0px_4px_40px_rgba(0,0,0,0.2)] z-[49] transform p-[30px] overflow-auto",
+          "w-full md:w-[600px] h-screen fixed top-0 right-0 transition-all duration-500",
+          "bg-white dark:bg-darkGray shadow-[0px_4px_40px_rgba(0,0,0,0.2)] z-[49] transform p-4 sm:p-[30px] overflow-auto",
           !isOpen ? "translate-x-[800px]" : "translate-x-0",
         )}
       >
         {deposit ? (
           <>
-            <div className="flex items-center justify-between h-[70px]">
+            <div className="flex items-center justify-between min-h-[70px]">
               <div className="flex space-x-2.5 items-center">
                 <ArrowButton
-                  buttonClassName="py-[7px] dark:hover:bg-zinc-700"
+                  buttonClassName="py-[7px] dark:hover:bg-zinc-700 min-w-[55px]"
                   onClick={onClose}
                   iconClassName="text-black dark:text-white"
                 />
-                <p className="text-[28px] dark:text-white">Deposit</p>
+                <p className="text-[24px] sm:text-[28px] dark:text-white">
+                  Deposit
+                </p>
               </div>
             </div>
             <motion.div
@@ -175,7 +177,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                   style={{ overflow: "hidden" }}
                   className="dark:text-white"
                 >
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px] mt-[10px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px] mt-[10px]">
                     <p className="text-gray-400 dark:text-zinc-500">
                       Processed
                     </p>
@@ -187,7 +189,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     </div>
                   </div>
                   <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                     <p className="text-gray-400 dark:text-zinc-500">
                       Network fee
                     </p>
@@ -215,7 +217,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     </div>
                   </div>
                   <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                     <p className="text-gray-400 dark:text-zinc-500">Note</p>
                     <p>{depositNote}</p>
                   </div>
@@ -225,14 +227,14 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
           </>
         ) : !tx ? null : (
           <>
-            <div className="flex items-center justify-between h-[70px]">
+            <div className="flex items-center justify-between min-h-[70px]">
               <div className="flex space-x-2.5 items-center">
                 <ArrowButton
-                  buttonClassName="py-[7px] dark:hover:bg-zinc-700"
+                  buttonClassName="py-[7px] dark:hover:bg-zinc-700 min-w-[55px]"
                   onClick={onClose}
                   iconClassName="text-black dark:text-white"
                 />
-                <p className="text-[28px] dark:text-white">
+                <p className="text-[24px] sm:text-[28px] dark:text-white">
                   {isCreateVault
                     ? "Create NFID Vault"
                     : isBatch
@@ -275,12 +277,13 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     tokens,
                     members,
                     xdrPermyriadPerIcp,
+                    quorum,
                   )}
                 </div>
               ) : (
-                <div className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-[30px] py-[20px] relative">
+                <div className="border border-gray-200 dark:border-zinc-700 rounded-3xl px-5 sm:px-[30px] py-[20px] relative">
                   <div>
-                    <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                    <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                       <div className="flex items-center gap-1">
                         <p className="text-gray-400 dark:text-zinc-500">
                           Transaction number
@@ -299,6 +302,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                             members,
                             xdrPermyriadPerIcp,
                             allTransactions,
+                            quorum,
                           )?.info
                         }
                       </>
@@ -330,7 +334,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                   style={{ overflow: "hidden" }}
                   className="dark:text-white"
                 >
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px] mt-[10px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px] mt-[10px]">
                     <p className="text-gray-400 dark:text-zinc-500">
                       Initiated by
                     </p>
@@ -340,7 +344,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     </p>
                   </div>
                   <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                     <p className="text-gray-400 dark:text-zinc-500">
                       Initiated on
                     </p>
@@ -352,7 +356,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     </div>
                   </div>
                   <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                  <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                  <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                     <p className="text-gray-400 dark:text-zinc-500">
                       Processed
                     </p>
@@ -374,7 +378,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     tx.transactionType === TransactionType.TopUpQuorum) && (
                     <>
                       <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                      <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                      <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                         <p className="text-gray-400 dark:text-zinc-500">
                           Network fee
                         </p>
@@ -408,7 +412,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     tx.transactionType === TransactionType.TransferQuorum) && (
                     <>
                       <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
-                      <div className="grid grid-cols-[160px_1fr] text-sm items-center h-[54px]">
+                      <div className="grid grid-cols-[160px_1fr] text-sm items-center min-h-[54px]">
                         <p className="text-gray-400 dark:text-zinc-500">Note</p>
                         <div>
                           <p>{tx.memo}</p>
@@ -420,11 +424,11 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                     <>
                       <div className="w-full h-[1px] bg-gray-200 dark:bg-zinc-700" />
                       <div className="grid grid-cols-[160px_1fr] text-sm items-start min-h-[54px]">
-                        <p className="text-gray-400 dark:text-zinc-500 leading-[54px]">
+                        <p className="pt-4 text-gray-400 dark:text-zinc-500">
                           Approval progress
                         </p>
                         <div>
-                          <p className="leading-[54px]">
+                          <p className="py-4">
                             {
                               tx.approves.filter(
                                 (a) => a.status === TransactionState.Approved,
@@ -481,6 +485,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                       isApproving ||
                       isRejecting ||
                       tx.state === TransactionState.Blocked ||
+                      !members?.some((m) => m.userId === currentUserId) ||
                       tx.approves.some((a) => a.signer === currentUserId)
                     }
                     onClick={onReject}
@@ -498,6 +503,7 @@ export const VaultSidePanel: FC<VaultSidePanelProps> = ({
                       isApproving ||
                       isRejecting ||
                       tx.state === TransactionState.Blocked ||
+                      !members?.some((m) => m.userId === currentUserId) ||
                       tx.approves.some((a) => a.signer === currentUserId)
                     }
                     onClick={onApprove}

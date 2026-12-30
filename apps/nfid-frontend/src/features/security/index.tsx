@@ -9,7 +9,6 @@ import {
 } from "@nfid-frontend/ui"
 import {
   deleteAccountService,
-  DeletionMode,
   emailDeviceService,
   EmailDeviceNotFoundError,
   NoSpareAuthMethodError,
@@ -77,24 +76,9 @@ const SecurityPage: FC<SecurityPageProps> = memo(
       setIsDeletionLoading(true)
       try {
         const p = await deleteAccountService.getPlan()
-        if (p.steps[0] === DeletionMode.PASSKEY) {
-          await deleteAccountService.prepareStep(p)
-          const next = await deleteAccountService.executeStep(p, "confirm")
-          if (next.isCompleted) {
-            setAccountDeletionSteps(next)
-          } else {
-            setAccountDeletionSteps(
-              await deleteAccountService.prepareStep(next),
-            )
-          }
-        } else {
-          setAccountDeletionSteps(await deleteAccountService.prepareStep(p))
-        }
+        setAccountDeletionSteps(await deleteAccountService.prepareStep(p))
       } catch (e) {
-        const errorMessage =
-          e instanceof PasskeyNotConfirmedError
-            ? "Passkey confirmation was cancelled or failed."
-            : ((e as Error).message ?? "Failed to get plan.")
+        const errorMessage = (e as Error).message ?? "Failed to get plan."
         toaster.error(`Deletion error. ${errorMessage}`)
       } finally {
         setIsDeletionLoading(false)
@@ -152,14 +136,15 @@ const SecurityPage: FC<SecurityPageProps> = memo(
           toaster.error(
             "A passkey and recovery phrase are required before removing your email.",
           )
-        } else if (e instanceof PasskeyNotConfirmedError) {
+        } else if (
+          e instanceof PasskeyNotConfirmedError ||
+          (e instanceof DOMException && e.name === "NotAllowedError")
+        ) {
           toaster.error("Passkey confirmation was cancelled or failed.")
         } else {
-          toaster.error(
-            (e as Error).message ?? "Failed to remove email device.",
-          )
+          toaster.error("Failed to remove email device.")
         }
-        throw e
+        console.error("Remove email device error: ", e)
       }
     }, [refetchDevices, refetchSpareDevices, refreshProfile])
 

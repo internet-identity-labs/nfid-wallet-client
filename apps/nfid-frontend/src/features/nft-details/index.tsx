@@ -249,15 +249,17 @@ const NFTDetailsPage: FC<NftDetailsProps> = ({
         !nft.getError() &&
         !isViewOnlyMode && (
           <div className="flex items-center space-x-4">
-            <Tooltip tip={listing ? "Cannot send while listed" : "Send"}>
+            <Tooltip
+              tip={listing?.isOwnListing ? "Cannot send while listed" : "Send"}
+            >
               <div
                 className={clsx(
                   "p-[8px] rounded-[12px]",
-                  listing
+                  listing?.isOwnListing
                     ? "opacity-30 cursor-not-allowed"
                     : "cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 active:bg-gray-200",
                 )}
-                onClick={listing ? undefined : onTransferNFT}
+                onClick={listing?.isOwnListing ? undefined : onTransferNFT}
               >
                 <img
                   className="rotate-[135deg]"

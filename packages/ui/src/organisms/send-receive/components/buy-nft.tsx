@@ -27,11 +27,17 @@ import {
 } from "@nfid/integration/token/constants"
 
 export interface BuyNFTUiProps {
-  error: string | undefined
+  error:
+    | {
+        msg: string
+        isRetriable: boolean
+      }
+    | undefined
   isSuccessOpen: boolean
   isLoading: boolean
   onClose: () => void
   onBuy: () => Promise<void>
+  onRetry: () => Promise<void>
   listing: MarketplaceListingWithFormatting | undefined
   icpToken: FT | undefined
   status: SendStatus
@@ -44,6 +50,7 @@ export const BuyNFTUi: FC<BuyNFTUiProps> = ({
   isLoading,
   onClose,
   onBuy,
+  onRetry,
   listing,
   icpToken,
   status,
@@ -80,6 +87,7 @@ export const BuyNFTUi: FC<BuyNFTUiProps> = ({
             onClose={onClose}
             status={status}
             error={error}
+            retry={onRetry}
           />
         </motion.div>
       )}
@@ -138,7 +146,7 @@ export const BuyNFTUi: FC<BuyNFTUiProps> = ({
           <p className="text-sm">Balance</p>
           <div className="text-right">
             <p className="text-sm leading-5 dark:text-white">
-              {icpToken.getTokenBalanceFormatted() ?? "0 ICP"}
+              {`${icpToken.getTokenBalanceFormatted() ?? "0"} ICP`}
             </p>
             <p className="text-xs leading-5 text-gray-400 dark:text-zinc-500">
               {icpToken.getUSDBalanceFormatted()}

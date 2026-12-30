@@ -53,6 +53,7 @@ import {
   AaveUserPosition,
   AaveSupportedChainId,
 } from "frontend/integration/aave"
+import { MarketplaceTx } from "@nfid/integration/marketplace"
 
 export enum AddressBookAction {
   CREATE = "CREATE",
@@ -111,7 +112,7 @@ export const validateAccountId = (address: string): boolean | string => {
     addressValidationService.isValidAccountIdentifier(address)
 
   if (!isAccountIdentifier) {
-    return "Invalid accound ID"
+    return "Invalid account ID"
   } else return true
 }
 
@@ -125,7 +126,7 @@ export const validateICPAddress = (address: string): boolean | string => {
       decodeIcrcAccount(address)
       return true
     } catch (_e) {
-      return "Invalid wallet address or accound ID"
+      return "Invalid wallet address or account ID"
     }
   } else return true
 }
@@ -136,7 +137,7 @@ export const validateNftAddress = (address: string): boolean | string => {
     addressValidationService.isValidAccountIdentifier(address)
 
   if (!isPrincipal && !isAccountIdentifier) {
-    return "Invalid wallet address or accound ID"
+    return "Invalid wallet address or account ID"
   } else return true
 }
 
@@ -663,3 +664,20 @@ export const updateNftList = async (
 /** ICRC-7 token id from the NFT id ("<collection>:<id>" or just "<id>"). */
 export const getIcrc7TokenId = (nftId: string): bigint =>
   BigInt(nftId.split(":").pop() ?? nftId)
+
+export const getBuyNFTStatusMessage = (
+  status: MarketplaceTx["status"],
+  defaultError: string,
+): string => {
+  switch (status) {
+    case "Refunded":
+      return "Purchase failed. Your ICP has been returned."
+    case "RefundPending":
+      return "Purchase failed. Your ICP is being returned."
+    case "NftTransferPending":
+    case "PaymentPending":
+      return "Your purchase is being processed. The NFT will appear in your wallet shortly."
+    default:
+      return defaultError
+  }
+}

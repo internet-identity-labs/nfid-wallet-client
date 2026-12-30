@@ -111,13 +111,10 @@ export const TransferNFT = ({
     { revalidateOnFocus: false },
   )
 
-  const { data: userListings = [] } = useSWR(
+  const { data: userListings, isLoading: isUserListingsLoading } = useSWR(
     "user-listings",
     fetchSellerListings,
-    {
-      revalidateOnMount: false,
-      revalidateOnFocus: false,
-    },
+    { revalidateOnFocus: false },
   )
 
   const isEvmNft = selectedNFT?.getMarketPlace() === MarketPlace.EVM
@@ -288,7 +285,7 @@ export const TransferNFT = ({
       let transfer
 
       if (selectedNFT.getMarketPlace() === MarketPlace.ICRC7) {
-        const activeListing = userListings.find(
+        const activeListing = (userListings ?? []).find(
           (l) =>
             l.collectionId === selectedNFT.getCollectionId() &&
             l.tokenId.toString() === selectedNFT.getTokenId(),
@@ -321,6 +318,7 @@ export const TransferNFT = ({
     },
     [
       selectedNFT,
+      userListings,
       fee,
       ethAddress,
       setErrorMessage,
@@ -361,6 +359,7 @@ export const TransferNFT = ({
         feeError={feeError}
         feeFormatted={feeFormatted}
         feeFormattedUsd={feeFormattedUsd}
+        isUserListingsLoading={isUserListingsLoading || !userListings}
       />
     </FormProvider>
   )

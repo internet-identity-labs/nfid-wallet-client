@@ -11,7 +11,7 @@ import { WalletConnectSignMessage } from "./components/sign-message"
 import { useAuthentication } from "frontend/apps/authentication/use-authentication"
 import { InfuraProvider } from "ethers"
 import { WalletConnectTemplate } from "./components/template"
-import { WCGasData } from "./types"
+import { EthereumTransactionParams, WCGasData } from "./types"
 
 export default function WalletConnectCoordinator() {
   const [uri, setUri] = useState<string | null>(null)
@@ -342,12 +342,15 @@ export default function WalletConnectCoordinator() {
         )
       }
 
+      const [tx] = request.params.request.params as [EthereumTransactionParams]
+
       const [block, gasUsed] = await Promise.all([
         provider.getBlock("latest"),
         provider.estimateGas({
-          to: request.params.request.params.to,
-          from: request.params.request.params.from,
-          value: request.params.request.params.value,
+          to: tx.to,
+          from: tx.from ?? ethAddress ?? undefined,
+          value: tx.value,
+          data: tx.data,
         }),
       ])
 
@@ -360,7 +363,12 @@ export default function WalletConnectCoordinator() {
       })
     }
 
-    getFee()
+    getFee().catch((err) => {
+      console.error("WalletConnect: failed to estimate gas", err)
+      setError(
+        "Unable to estimate the network fee for this transaction. It may fail on-chain. Please try again.",
+      )
+    })
   }, [request])
 
   // Handle sign message

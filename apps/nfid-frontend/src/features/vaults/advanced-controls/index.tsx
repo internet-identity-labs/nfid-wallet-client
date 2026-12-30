@@ -98,7 +98,7 @@ const VaultAdvancedControlsPage: FC<VaultPortfolioProps> = ({
   const topUp = useCallback(
     async (amount: string) => {
       if (!vaultId || !identity) return
-      const amountRaw = BigInt(Number(amount) * 10 ** ICP_DECIMALS)
+      const amountRaw = BigInt(Math.round(Number(amount) * 10 ** ICP_DECIMALS))
       await nfidVaultsService.topUp(vaultId, identity, amountRaw, currentQuorum)
       updateCycleBalance()
     },

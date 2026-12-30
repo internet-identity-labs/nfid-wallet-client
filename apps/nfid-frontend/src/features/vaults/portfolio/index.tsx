@@ -16,6 +16,10 @@ import {
   SelectedToken,
 } from "frontend/features/transfer-modal/types"
 import { ProfileContext } from "frontend/provider"
+import { storageWithTtl } from "@nfid/client-db"
+import { authState } from "@nfid/integration"
+import { Icrc1Pair } from "@nfid/integration/token/icrc1/icrc1-pair/impl/Icrc1-pair"
+import { ICRC1_ORACLE_CACHE_NAME } from "@nfid/integration/token/icrc1/service/icrc1-oracle-service"
 
 export type VaultPortfolioProps = {
   walletTheme: NFIDTheme
@@ -64,6 +68,26 @@ const VaultPortfolioPage: FC<VaultPortfolioProps> = ({
     mutate()
   }, [updateVault, mutate])
 
+  const onFetch = async (ledgerID: string, indexID: string) => {
+    const userRootPrincipalId = authState.getUserIdData().userId
+    const icrc1Pair = new Icrc1Pair(ledgerID, indexID)
+    return await Promise.all([
+      icrc1Pair.validateIfExists(userRootPrincipalId),
+      icrc1Pair.validateStandard(),
+      icrc1Pair.validateIndexCanister(),
+    ]).then(() => icrc1Pair.getMetadata())
+  }
+
+  const onSubmitIcrc1Pair = async (ledgerID: string, indexID: string) => {
+    const icrc1Pair = new Icrc1Pair(
+      ledgerID,
+      indexID !== "" ? indexID : undefined,
+    )
+    await icrc1Pair.storeSelf()
+    await storageWithTtl.remove(ICRC1_ORACLE_CACHE_NAME)
+    await updateTokens()
+  }
+
   const onSendClick = (selectedToken: SelectedToken) => {
     globalServices.transferService.send({
       type: "ASSIGN_VAULTS_CANISTER",
@@ -107,6 +131,8 @@ const VaultPortfolioPage: FC<VaultPortfolioProps> = ({
         vault={vault?.state}
         updateVault={updateTokens}
         onSendClick={onSendClick}
+        onFetch={onFetch}
+        onSubmitIcrc1Pair={onSubmitIcrc1Pair}
       />
     </ProfileTemplate>
   )

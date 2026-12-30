@@ -12,6 +12,7 @@ export interface VaultsProps {
   isLoading: boolean
   createVault: (name: string) => Promise<void>
   getPrice: () => Promise<VaultCreationPrice | undefined>
+  icpToken: FT | undefined
   links: {
     vaults: string
   }
@@ -23,6 +24,7 @@ export type CreateVaultModalProps = {
   onSubmit: (name: string) => Promise<void>
   price: VaultCreationPriceFormatted | undefined
   priceLoading: boolean
+  hasInsufficientBalance: boolean
 }
 
 export interface VaultDetailsProps {
@@ -114,6 +116,7 @@ export type UpdatePolicyModalProps = {
   type: PolicyUpdateType | null
   setType: (v: PolicyUpdateType | null) => void
   validateAddress: (address?: string) => (address: string) => boolean | string
+  existingMembers: VaultMember[]
   addMember: (
     owner: Principal,
     name: string,
@@ -170,6 +173,17 @@ export interface VaultPortfolioProps {
   vault: Vault | undefined
   updateVault: () => Promise<void>
   onSendClick: (selectedToken: SelectedToken) => void
+  onFetch?: (
+    ledgerID: string,
+    indexID: string,
+  ) => Promise<{
+    name: string
+    symbol: string
+    logo: string | undefined
+    decimals: number
+    fee: bigint
+  }>
+  onSubmitIcrc1Pair?: (ledgerID: string, indexID: string) => Promise<void>
 }
 
 export interface VaultAdvancedControlsProps {

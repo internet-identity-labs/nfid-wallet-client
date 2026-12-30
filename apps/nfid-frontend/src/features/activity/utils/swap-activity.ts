@@ -82,11 +82,11 @@ const getActivities = async (activeTokens: FT[]): Promise<Activity[]> => {
     const token = activeTokens.find((t) => t.getTokenAddress() === tx.canister)
 
     return {
-      id: tx.transactionId.toString(),
+      id: tx.transaction.getUid(),
       date: new Date(Number(tx.timestamp)),
       from: tx.from,
       to: tx.to,
-      transactionHash: tx.transactionId.toString(),
+      transactionHash: tx.transaction.getUid(),
       action: tx.type,
       transaction: tx.transaction,
       asset: {

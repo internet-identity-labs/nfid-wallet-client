@@ -74,12 +74,12 @@ export const PrimarySignInMethod: React.FC<PrimarySignInMethodProps> = ({
   if (profile?.email)
     return (
       <div className="flex items-center justify-between w-full">
-        <div className="flex space-x-2.5 items-center">
-          <div className="w-10 h-10 p-2 rounded-full">
+        <div className="flex space-x-2.5 items-center min-w-0 flex-1">
+          <div className="w-10 h-10 p-2 rounded-full shrink-0">
             <DeviceIconDecider icon={isGoogleUser ? Icon.google : Icon.email} />
           </div>
-          <div>
-            <p className="text-sm leading-[23px]">{profile.email}</p>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm leading-[23px] truncate">{profile.email}</p>
             <p className="text-xs leading-4 text-gray-400 dark:text-zinc-500">
               {isGoogleUser ? "Google" : "Email"} sign in
             </p>

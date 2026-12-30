@@ -39,7 +39,9 @@ export const RemoveAccountModal = ({
 
   if (steps?.isCompleted) return null
 
-  const isDefaultStep = currentStep === DeletionMode.DEFAULT
+  const requiresInput =
+    currentStep === DeletionMode.RECOVERY_PHRASE ||
+    currentStep === DeletionMode.EMAIL
 
   return (
     <>
@@ -113,7 +115,7 @@ export const RemoveAccountModal = ({
             </Button>
             <Button
               className="w-full"
-              disabled={!isDefaultStep && (!value || !isValueValid)}
+              disabled={requiresInput && (!value || !isValueValid)}
               type="red"
               onClick={() => executeStep(value)}
             >

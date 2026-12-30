@@ -334,9 +334,10 @@ export class NftService {
 
   async getPublicIcrc7NFT(collectionId: string, tokenId: string): Promise<NFT> {
     const tokenIdBig = BigInt(tokenId)
-    const [collections, metadataMap] = await Promise.all([
+    const [collections, metadataMap, floor] = await Promise.all([
       marketplaceService.getCollections(),
       marketplaceService.getTokenMetadata(collectionId, [tokenIdBig]),
+      icrc7Source.getFloorPrice(collectionId),
     ])
     const collection = collections.find((c) => c.canisterId === collectionId)
     if (!collection) throw new Error(`Collection ${collectionId} not found`)
@@ -363,6 +364,7 @@ export class NftService {
       collectionId,
       collectionName: collection.name,
       millis: 0,
+      tokenFloorPriceIcp: floor,
       name: getMetaText(["icrc7:name", "name"]),
       image: getMetaText([
         "icrc7:image",

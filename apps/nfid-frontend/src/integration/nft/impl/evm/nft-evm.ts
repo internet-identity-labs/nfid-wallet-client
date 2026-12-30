@@ -15,9 +15,9 @@ import {
   NFTTransactions,
   TokenProperties,
 } from "src/integration/nft/impl/nft-types"
-import { NftError } from "src/integration/nft/impl/nft-abstract"
 import { NFT, NFTDetails } from "src/integration/nft/nft"
 import { ETH_DECIMALS, TRIM_ZEROS } from "@nfid/integration/token/constants"
+import { resolveIpfsUrl } from "frontend/integration/ethereum/utils"
 
 const OPENSEA_CHAIN_MAP: Partial<Record<number, string>> = {
   [ChainId.ETH]: "ethereum",
@@ -28,14 +28,6 @@ const OPENSEA_CHAIN_MAP: Partial<Record<number, string>> = {
   [ChainId.BASE_SEPOLIA]: "base_sepolia",
   [ChainId.ARB_SEPOLIA]: "arbitrum_sepolia",
   [ChainId.POL_AMOY]: "amoy",
-}
-
-function resolveIpfsUrl(url: string | undefined): string | undefined {
-  if (!url) return undefined
-  if (url.startsWith("ipfs://")) {
-    return `https://ipfs.io/ipfs/${url.slice(7)}`
-  }
-  return url
 }
 
 function resolveImageUrl(asset: EvmNftAsset): string | undefined {
@@ -71,8 +63,8 @@ export class EvmNftImpl implements NFT {
     return this.inited
   }
 
-  setError(e: NftError): void {
-    this.error = e.props.Message
+  setError(e: unknown): void {
+    this.error = e instanceof Error ? e.message : undefined
   }
 
   getError(): string | undefined {

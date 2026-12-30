@@ -20,10 +20,6 @@ import {
   TRIM_ZEROS,
 } from "@nfid/integration/token/constants"
 
-/** Shown when neither the token nor the collection has an image. */
-export const ICRC7_PLACEHOLDER_IMAGE =
-  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2U1ZTdlYiIvPjwvc3ZnPg=="
-
 /** An NFT of an ICRC-7 collection registered in the marketplace oracle. */
 export class NftIcrc7 extends NftImpl {
   private readonly image: string
@@ -33,7 +29,7 @@ export class NftIcrc7 extends NftImpl {
 
   constructor(token: IcpNftToken) {
     super(token)
-    this.image = token.image ?? token.collectionLogo ?? ICRC7_PLACEHOLDER_IMAGE
+    this.image = token.image ?? token.collectionLogo ?? ""
     this.about = token.description ?? ""
     this.tradable = token.tradable ?? true
     this.metadata = token.metadata ?? []

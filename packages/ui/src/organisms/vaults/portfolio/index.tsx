@@ -1,4 +1,3 @@
- 
 import { FC, memo } from "react"
 import { NotFound } from "@nfid-frontend/ui"
 import { VaultPortfolioProps } from "../types"
@@ -17,6 +16,8 @@ export const VaultPortfolio: FC<VaultPortfolioProps> = memo(
     isUsdLoading,
     usdBalance,
     onSendClick,
+    onFetch,
+    onSubmitIcrc1Pair,
   }) => {
     if (!vault && !isLoading) return <NotFound hideNavigation />
 
@@ -52,6 +53,8 @@ export const VaultPortfolio: FC<VaultPortfolioProps> = memo(
             isVault={true}
             updateVault={updateVault}
             onSendClick={onSendClick}
+            onFetch={onFetch}
+            onSubmitIcrc1Pair={onSubmitIcrc1Pair}
           />
         </ProfileContainer>
       </>

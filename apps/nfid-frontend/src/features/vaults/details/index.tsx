@@ -200,7 +200,7 @@ const VaultDetailsPage: FC<VaultDetailsProps> = ({
         vault={vault}
         vaultId={vaultId}
         tokens={vaultTokens?.allTokens ?? []}
-        refreshPortfolio={mutate}
+        refreshPortfolio={() => mutate()}
         isLoading={isValidating || isLoading || !identity}
         isUsdLoading={isUsdLoading || isTokensLoading}
         usdBalance={usdBalance}

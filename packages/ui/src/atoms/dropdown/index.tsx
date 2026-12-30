@@ -46,7 +46,7 @@ export const Dropdown = ({
         {isDropdownOpen && (
           <motion.div
             className={clsx(
-              "right-[-10px]",
+              "right-0 sm:right-[-10px]",
               "bg-white dark:bg-zinc-800 rounded-md mt-[1px] absolute z-[49] overflow-hidden",
               className,
             )}

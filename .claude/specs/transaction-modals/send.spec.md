@@ -178,7 +178,7 @@ This prevents a state where the oracle still holds an ICRC-37 approval on an NFT
 
 **Implementation:**
 
-- SWR key `"user-listings"` with `revalidateOnMount: false` (reads cached value, no extra fetch)
+- SWR key `"user-listings"` fetched on mount (`revalidateOnFocus: false`); `userListings` in `submit` deps
 - Match: `l.collectionId === nft.getCollectionId() && l.tokenId.toString() === nft.getTokenId()`
 - `cancelListing` is awaited before `marketplaceService.transferNft`
 

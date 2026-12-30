@@ -68,6 +68,10 @@ export const NFTDetails: FC<NFTDetailsProps> = memo(
     const [isModalOpen, setIsModalOpen] = useState(false)
     const marketPlaceLink = nft.getTokenMarketPlaceLink()
     const isDarkTheme = useDarkTheme()
+    // Hide a stale listing (created by a previous owner) from the owner's action buttons.
+    // Non-owners still see the listing and the Buy button unchanged.
+    const displayListing =
+      listing && (listing.isOwnListing || !isOwner) ? listing : undefined
 
     return (
       <>
@@ -197,7 +201,7 @@ export const NFTDetails: FC<NFTDetailsProps> = memo(
                           <Skeleton className="rounded-[24px] h-[20px] w-[80px]" />
                           <Skeleton className="rounded-[24px] h-[24px] w-[180px] mt-2" />
                         </div>
-                      ) : listing ? (
+                      ) : displayListing ? (
                         <>
                           <div>
                             <p className="text-sm text-gray-400 dark:text-zinc-500">
@@ -205,21 +209,20 @@ export const NFTDetails: FC<NFTDetailsProps> = memo(
                             </p>
                             <div className="flex gap-2.5 items-end">
                               <span className="dark:text-white text-[28px] font-bold leading-[34px]">
-                                {listing.icpPriceFormatted}
+                                {displayListing.icpPriceFormatted}
                               </span>
                               <span className="text-gray-500 dark:text-zinc-400 text-sm leading-[17px] pb-1">
-                                {listing.usdPriceFormatted}
+                                {displayListing.usdPriceFormatted}
                               </span>
                             </div>
                           </div>
-
                           {isOwner
                             ? !isViewOnlyMode && (
                                 <Button
                                   type="stroke"
                                   className="ml-auto min-w-[80px] mt-2 sm:mt-0"
                                   onClick={() =>
-                                    onDelistNFT(listing.id.toString())
+                                    onDelistNFT(displayListing.id.toString())
                                   }
                                 >
                                   Delist
@@ -228,7 +231,9 @@ export const NFTDetails: FC<NFTDetailsProps> = memo(
                             : !isViewOnlyMode && (
                                 <Button
                                   className="ml-auto min-w-[100px] mt-2 sm:mt-0"
-                                  onClick={() => onBuy(listing.id.toString())}
+                                  onClick={() =>
+                                    onBuy(displayListing.id.toString())
+                                  }
                                 >
                                   Buy now
                                 </Button>

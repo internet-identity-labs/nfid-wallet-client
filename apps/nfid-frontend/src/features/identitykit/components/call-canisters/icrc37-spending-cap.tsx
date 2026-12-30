@@ -94,10 +94,6 @@ const CallCanisterICRC37SpendingCap = ({
           <span>Spender</span>
           <Address address={metadata.toAddress} />
         </div>
-        <div className="flex items-center justify-between h-[54px] text-sm dark:text-white mt-1">
-          <span>Approval fee</span>
-          <span>Never</span>
-        </div>
         <CallCanisterDetails
           canisterId={canisterId}
           sender={metadata.sender}

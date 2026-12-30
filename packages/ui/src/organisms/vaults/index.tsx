@@ -13,28 +13,33 @@ export const Vaults: FC<VaultsProps> = ({
   isLoading,
   createVault,
   getPrice,
+  icpToken,
   links,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [price, setPrice] = useState<VaultCreationPriceFormatted | undefined>()
   const [priceLoading, setPriceLoading] = useState(false)
+  const [hasInsufficientBalance, setHasInsufficientBalance] = useState(false)
 
   useEffect(() => {
-    if (!isModalOpen) return
+    if (!isModalOpen || !icpToken) return
     const getVaultCreationPrice = async () => {
       setPriceLoading(true)
       const price = await getPrice()
       if (!price) return
 
+      setHasInsufficientBalance(
+        (icpToken.getTokenBalance() || BigInt(0)) < price.priceE8s,
+      )
       setPrice({
-        icpPrice: `${(Number(price.costE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,
-        cyclePrice: `${(Number(price.totalCycles) / TRILLION).toFixed(2)} T Cycles balance post-deployment`,
+        icpPrice: `${(Number(price.priceE8s) / E8S).toFixed(8).replace(TRIM_ZEROS, "")} ICP`,
+        cyclePrice: `${(Number(price.initialCyclesBalance) / TRILLION).toFixed(2)} T Cycles balance post-deployment`,
       })
       setPriceLoading(false)
     }
 
     getVaultCreationPrice()
-  }, [isModalOpen, getPrice])
+  }, [isModalOpen, getPrice, icpToken])
 
   return (
     <>
@@ -44,12 +49,14 @@ export const Vaults: FC<VaultsProps> = ({
         onSubmit={createVault}
         price={price}
         priceLoading={priceLoading}
+        hasInsufficientBalance={hasInsufficientBalance}
       />
       <div className="my-[30px] font-inter">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-[30px]">
           {isLoading || !vaults ? (
             <VaultsSkeleton />
-          ) : vaults.length > 0 ? (
+          ) : (
+            vaults.length > 0 &&
             vaults.map((vault, index) => (
               <Link
                 to={`${links.vaults}/${vault.canisterId}`}
@@ -74,8 +81,6 @@ export const Vaults: FC<VaultsProps> = ({
                 </p>
               </Link>
             ))
-          ) : (
-            "empty"
           )}
           <div
             className={clsx(

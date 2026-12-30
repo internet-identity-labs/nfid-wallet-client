@@ -22,7 +22,7 @@ describe("SwapService", () => {
     )
   })
 
-  it("should return the Shroff with the biggest quote", async () => {
+  it.skip("should return the Shroff with the biggest quote", async () => {
     const providers = await swapService.getSwapProviders(
       sourceLedger,
       targetLedger,

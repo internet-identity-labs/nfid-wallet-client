@@ -25,6 +25,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
   type,
   setType,
   validateAddress,
+  existingMembers,
   addMember,
   updateMember,
   removeMember,
@@ -40,7 +41,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
     reset,
   } = useForm<UpdatePolicyFormValues>({
     mode: "all",
@@ -156,6 +157,12 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
                 value: 3,
                 message: "Name must be at least 3 characters",
               },
+              maxLength: {
+                value: 50,
+                message: "Name must be 50 characters or fewer",
+              },
+              validate: (value) =>
+                value.trim().length > 0 || "Name cannot consist of spaces only",
             })}
             errorText={errors.approverName?.message}
           />
@@ -166,7 +173,18 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
             placeholder="Enter approver address"
             {...register("approverAddress", {
               required: "Approver address cannot be empty",
-              validate: (value) => validateAddress(value)(value),
+              validate: (value) => {
+                const formatError = validateAddress(value)(value)
+                if (formatError !== true) return formatError
+                const { owner } = decodeIcrcAccount(value)
+                if (
+                  existingMembers.some(
+                    (m) => m.account?.owner.toText() === owner.toText(),
+                  )
+                )
+                  return "This address is already an approver"
+                return true
+              },
             })}
             errorText={errors.approverAddress?.message}
           />
@@ -186,6 +204,12 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
                 value: 3,
                 message: "Name must be at least 3 characters",
               },
+              maxLength: {
+                value: 50,
+                message: "Name must be 50 characters or fewer",
+              },
+              validate: (value) =>
+                value.trim().length > 0 || "Name cannot consist of spaces only",
             })}
             errorText={errors.approverName?.message}
           />
@@ -309,6 +333,7 @@ export const PolicyUpdateModal: FC<UpdatePolicyModalProps> = ({
             ((type === PolicyUpdateType.ADD_APPROVER ||
               type === PolicyUpdateType.EDIT_APPROVER) &&
               !isValid) ||
+            (type === PolicyUpdateType.EDIT_APPROVER && !isDirty) ||
             (approversCurrentQuantity === approversQuantity &&
               type === PolicyUpdateType.THRESHOLD)
           }

@@ -7,7 +7,7 @@ import { authState, exchangeRateService } from "@nfid/integration"
 import { icrc7HistoryService } from "@nfid/integration/marketplace"
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
 
-import { ICRC7_PLACEHOLDER_IMAGE, NftIcrc7 } from "./nft-icrc7"
+import { NftIcrc7 } from "./nft-icrc7"
 
 const ORBS = "pwy6s-kiaaa-aaaak-acm3q-cai"
 
@@ -82,7 +82,7 @@ describe("NftIcrc7", () => {
 
     expect(bare.getTokenName()).toBe("NFID Orbs #7")
     expect(withLogo.getAssetPreview()?.url).toBe("logo.png")
-    expect(bare.getAssetPreview()?.url).toBe(ICRC7_PLACEHOLDER_IMAGE)
+    expect(bare.getAssetPreview()?.url).toBe("")
     expect(bare.getTokenFloorPrice()).toBeUndefined()
   })
 })

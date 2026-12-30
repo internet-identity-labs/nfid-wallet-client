@@ -17,6 +17,8 @@ export interface SwapTransaction {
 
   getStartTime(): number
 
+  getUid(): string
+
   getEndTime(): number | undefined
 
   getTransferNFIDId(): bigint | undefined

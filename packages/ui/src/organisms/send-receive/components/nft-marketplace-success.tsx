@@ -23,9 +23,15 @@ export interface BuyNFTSuccessProps {
   assetImg?: string
   isOpen: boolean
   status: SendStatus
-  error?: string
+  error?:
+    | {
+        msg: string
+        isRetriable: boolean
+      }
+    | undefined
   isListing?: boolean
   price?: string
+  retry?: () => Promise<void>
 }
 
 export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
@@ -38,6 +44,7 @@ export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
   error,
   isListing = false,
   price,
+  retry,
 }) => {
   const navigate = useNavigate()
 
@@ -86,7 +93,10 @@ export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
       </div>
       <div className="relative z-20 w-full px-4">
         <div
-          className="py-[35px] mt-[65px] w-full"
+          className={clsx(
+            "py-[35px] w-full",
+            status === SendStatus.FAILED ? "mt-0" : "mt-[45px]",
+          )}
           style={
             status === SendStatus.COMPLETED
               ? {
@@ -115,8 +125,8 @@ export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
                   }
                   alt={
                     status === SendStatus.COMPLETED
-                      ? "Stake success"
-                      : "Stake failed"
+                      ? "Marketplace success"
+                      : "Marketplace failed"
                   }
                 />
               </div>
@@ -141,7 +151,7 @@ export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
       </p>
 
       <div className="w-full mt-auto">
-        {error && <div className="mb-5 text-sm text-red-600">{error}</div>}
+        {error && <div className="mb-5 text-sm text-red-600">{error.msg}</div>}
         {status === SendStatus.PENDING ? (
           <Button type="primary" className="w-full" disabled>
             Confirming…
@@ -160,6 +170,11 @@ export const NFTMarketplaceSuccessUi: FC<BuyNFTSuccessProps> = ({
             >
               {isListing ? "Done" : "Keep browsing"}
             </Button>
+            {status === SendStatus.FAILED && error?.isRetriable && (
+              <Button type="ghost" className="w-full mt-2.5" onClick={retry}>
+                Try again
+              </Button>
+            )}
           </>
         )}
       </div>

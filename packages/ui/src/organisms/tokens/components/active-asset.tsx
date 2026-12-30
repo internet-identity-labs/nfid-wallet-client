@@ -110,6 +110,7 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
         "before:absolute before:bg-gray-50 dark:before:bg-zinc-800 before:w-[30px] before:h-full before:left-[-30px]",
         "after:opacity-0 hover:after:opacity-100 after:transition after:duration-200",
         "before:opacity-0 hover:before:opacity-100 before:transition before:duration-200",
+        "after:hidden before:hidden sm:after:block sm:before:block",
         {
           "opacity-30": isTokenProcessed || loadingToken === token,
         },
@@ -184,7 +185,7 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
       )}
       <td
         id={`token_${token.getTokenName().replace(/\s/g, "")}_${token.getChainId()}_balance`}
-        className="pr-[10px] text-right md:text-left pr-[10px] flex-grow min-w-0 sm:w-auto min-w-[120px]"
+        className="pr-[10px] text-right md:text-left pr-[10px] flex-grow min-w-0 sm:w-auto min-w-[120px] text-xs sm:text-sm"
       >
         {balance === undefined ? (
           <Skeleton className={clsx("max-w-full h-[10px] w-[100px]")} />
@@ -194,10 +195,11 @@ export const ActiveToken: FC<ActiveTokenProps> = ({
               className="overflow-hidden text-right text-ellipsis whitespace-nowrap"
               style={{
                 maxWidth:
-                  window.innerWidth < 430 ||
-                  (window.innerWidth >= 768 && window.innerWidth < 1024)
-                    ? "120px"
-                    : "none",
+                  window.innerWidth < 430
+                    ? "80px"
+                    : window.innerWidth >= 768 && window.innerWidth < 1024
+                      ? "120px"
+                      : "none",
               }}
             >
               {token.getTokenBalanceFormatted() || "0"}

@@ -1,15 +1,19 @@
-import { memo, FC, useCallback, useState } from "react"
+import { memo, FC, useCallback, useState, useMemo } from "react"
 import { NFIDTheme } from "frontend/App"
 import { ProfileTemplate } from "@nfid-frontend/ui"
 import { Vaults } from "packages/ui/src/organisms/vaults"
 import { IconCmpRefresh } from "@nfid-frontend/ui"
-import { useSWR } from "@nfid/swr"
+import { useSWR, useSWRWithTimestamp } from "@nfid/swr"
 import { ProfileConstants } from "frontend/apps/identity-manager/profile/routes"
 import { nfidVaultsService } from "@nfid/integration"
+import { ICP_CANISTER_ID } from "@nfid/integration/token/constants"
 import { AccountIdentifier } from "@icp-sdk/canisters/ledger/icp"
+import { fetchTokens } from "frontend/features/fungible-token/utils"
 import { useIdentity } from "frontend/hooks/identity"
 import { fetchVaults } from "./utils"
 import { useNavigate } from "react-router-dom"
+import { useTokensInit } from "packages/ui/src/organisms/send-receive/hooks/token-init"
+import { FT } from "frontend/integration/ft/ft"
 
 type VaultsPageProps = {
   walletTheme: NFIDTheme
@@ -38,6 +42,20 @@ const VaultsPage: FC<VaultsPageProps> = memo(
       if (!identity) return
       return nfidVaultsService.getPrice(identity)
     }, [identity])
+
+    const { data: tokens = [] } = useSWRWithTimestamp("tokens", fetchTokens, {
+      revalidateOnFocus: false,
+      revalidateOnMount: false,
+    })
+
+    const { initedTokens } = useTokensInit(tokens)
+
+    const icpToken = useMemo(() => {
+      if (!initedTokens) return undefined
+      return initedTokens.find(
+        (token: FT) => token.getTokenAddress() === ICP_CANISTER_ID,
+      )
+    }, [initedTokens])
 
     const handleRefresh = useCallback(async () => {
       if (!principal) return
@@ -84,6 +102,7 @@ const VaultsPage: FC<VaultsPageProps> = memo(
           isLoading={isLoading || isValidating || isRefreshing}
           createVault={createVault}
           getPrice={getPrice}
+          icpToken={icpToken}
           links={ProfileConstants}
         />
       </ProfileTemplate>

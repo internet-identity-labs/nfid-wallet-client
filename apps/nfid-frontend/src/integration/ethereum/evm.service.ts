@@ -56,7 +56,7 @@ import {
 import { KEY_ETH_ADDRESS } from "packages/integration/src/lib/authentication/storage"
 import { ChainId } from "@nfid/integration/token/icrc1/enum/enums"
 import { ALCHEMY_CHAIN_MAP } from "../nft/constants/constants"
-import { withRetry } from "./utils"
+import { resolveIpfsUrl, withRetry } from "./utils"
 import { createInfuraProvider } from "./infura/infura-provider"
 
 export type EvmNftStandard = "ERC-721" | "ERC-1155" | "ERC-404"
@@ -161,14 +161,6 @@ function normalizeAlchemyType(tokenType: string): EvmNftStandard {
     default:
       return "ERC-721"
   }
-}
-
-function resolveIpfsUrl(url: string | undefined): string | undefined {
-  if (!url) return undefined
-  if (url.startsWith("ipfs://")) {
-    return `https://ipfs.io/ipfs/${url.slice(7)}`
-  }
-  return url
 }
 
 const EVM_NFTS_CACHE_TTL = 2 * 60 * 1000
